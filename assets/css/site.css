@@ -23,7 +23,7 @@
   --subtle: #f2f3f5;
   --border: #ecece7;
   --spots: #ffb373;
-  --accent: #f54e00;
+  --accent: #ff5100;
 
   --sidebar: 240px;
   --main: 1200px;
@@ -40,7 +40,6 @@ html[data-theme="dark"] {
   --bg: #16182a;
   --subtle: #20233a;
   --border: #262a44;
-  --spots: #6e3516;
   color-scheme: dark;
 }
 html[data-theme="dark"] .only-light, html:not([data-theme="dark"]) .only-dark { display: none !important; }
@@ -499,6 +498,6 @@ html.is-zoomed { overflow: hidden; }
 
 /* Кейс SPOTS: всё оранжевое вне экранов — один фирменный цвет приложения */
 /* Фон — светлый тон фирменного оранжевого, линии и цифры — сам оранжевый */
-.case--spots { --accent: #ff5100; --spots: #ffdccc; }
+.case--spots { --spots: #ffdccc; }
 html[data-theme="dark"] .case--spots { --spots: #492412; }
 .case--spots .callout, .case--spots .quote { border-left-color: var(--accent); }
