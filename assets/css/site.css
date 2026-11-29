@@ -97,7 +97,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sidebar__top { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .sidebar__logo { color: var(--text); justify-content: flex-start; }
 .sidebar__menu { display: flex; flex-direction: column; gap: 16px; }
-/* Иконки HackerNoon Pixel Icon Library (CC BY 4.0, подпись в футере): сетка 24, показываем 20 px */
+/* Иконки настроек — Pixelarticons (MIT, © Gerrit Halfmann): сетка 24, линии 2 px, показываем 24 px */
 .sidebar__tools { display: flex; align-items: center; gap: 0; padding: 7px 0; min-height: 38px; }
 /* «Настройки →» указывает на иконки. Видимые промежутки слово–стрелка, стрелка–иконка и между иконками — по 12 px,
    правый край последней иконки на линии стрелок «Кейсов» и «Контактов»: справа отступ 35, как слева
@@ -109,7 +109,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tool:hover, .tool:focus-visible { color: var(--text); }
 .tool__ico { width: 24px; height: 24px; shape-rendering: crispEdges; } /* пиксельные иконки на сетке 24 — только 1:1, иначе мылятся */
 .tool + .tool { margin-left: 7px; }
-.tool:last-child { margin-right: -1px; } /* у иконки 1 px пустоты справа — видимый отступ до края как слева, 36 */
+.tool:last-child { margin-right: -2px; } /* у иконки 2 px пустоты справа — видимый отступ до края как слева, 36 */
 /* стрелка и иконки прижаты к правому краю, поэтому стоят на целых пикселях и не мылятся на обычных экранах */
 .tool::before { content: ""; position: absolute; inset: -4px; } /* площадь нажатия 32 px */
 /* При наведении иконка чуть приподнимается */
