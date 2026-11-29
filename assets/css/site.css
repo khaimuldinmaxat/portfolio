@@ -498,5 +498,7 @@ html.is-zoomed { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .zoom, .zoom__img { transition: none; } .zoom__img { transform: none; } }
 
 /* Кейс SPOTS: всё оранжевое вне экранов — один фирменный цвет приложения */
-.case--spots { --accent: #ff5100; --spots: #ff5100; }
-.case--spots .question { color: #151513; }
+/* Фон — светлый тон фирменного оранжевого, линии и цифры — сам оранжевый */
+.case--spots { --accent: #ff5100; --spots: #ffdccc; }
+html[data-theme="dark"] .case--spots { --spots: #492412; }
+.case--spots .callout, .case--spots .quote { border-left-color: var(--accent); }
