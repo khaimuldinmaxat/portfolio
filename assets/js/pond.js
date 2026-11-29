@@ -336,13 +336,21 @@
   // чтобы подсказку не пропустили
   let caughtOnce = false;
   const lastSaid = {};
-  // «...метко!» после каждой поимки посетителем, но не чаще раза в 8 с — серией кликов не заспамить
-  let lastPraise = 0;
+  // «...метко!» — только на первую поимку посетителем: висит ~3,5 с, потом сменяется обычной репликой
+  let praised = false;
   function praise() {
-    const now = Date.now();
-    if (speaking || now - lastPraise < 8000) return;
-    lastPraise = now;
-    say('metko', schedule);
+    if (praised || speaking) return;
+    praised = true;
+    say('metko', () => {
+      clearTimeout(loopTimer);
+      loopTimer = setTimeout(() => {
+        // подсказку «тыкни…» после поимки не повторяем; если других реплик нет — приветствие
+        let list = pool().filter((k) => k !== current && k !== 'dragonflies' && k !== 'fireflies');
+        if (!list.length) list = ['greet'];
+        if (speaking) { schedule(); return; }
+        say(list[Math.floor(Math.random() * list.length)], schedule);
+      }, 3500);
+    });
   }
   function sayNow(key) {
     const now = Date.now();
