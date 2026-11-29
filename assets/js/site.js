@@ -179,3 +179,69 @@
   }, { rootMargin: '200px 0px' });
   vids.forEach((v) => io.observe(v));
 })();
+
+// Картинки в кейсе увеличиваются по клику: тёмная подложка, картинка во всю ширину, длинные листаются.
+// Закрыть — клик, Esc или кнопка; фокус возвращается на картинку.
+(() => {
+  const imgs = document.querySelectorAll('.case .case-img');
+  if (!imgs.length) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const box = document.createElement('div');
+  box.className = 'zoom';
+  box.hidden = true;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Увеличенная картинка');
+  box.innerHTML = '<button class="zoom__close" type="button" aria-label="Закрыть"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path d="M2 2h2v2H2zM4 4h2v2H4zM6 6h4v4H6zM10 4h2v2h-2zM12 2h2v2h-2zM4 10h2v2H4zM2 12h2v2H2zM10 10h2v2h-2zM12 12h2v2h-2z"/></svg></button><img class="zoom__img" alt="">';
+  document.body.appendChild(box);
+  const big = box.querySelector('.zoom__img');
+  let opener = null;
+  function open(img) {
+    opener = img;
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    box.hidden = false;
+    box.scrollTop = 0;
+    document.documentElement.classList.add('is-zoomed');
+    requestAnimationFrame(() => box.classList.add('is-open'));
+    box.querySelector('.zoom__close').focus({ preventScroll: true });
+  }
+  function close() {
+    if (box.hidden) return;
+    box.classList.remove('is-open');
+    document.documentElement.classList.remove('is-zoomed');
+    setTimeout(() => { box.hidden = true; big.removeAttribute('src'); }, reduce ? 0 : 180);
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  imgs.forEach((img) => {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Увеличить: ' + img.alt);
+    img.addEventListener('click', () => open(img));
+    img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img); } });
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();
+
+// Мобилка: меню в липкой строке. «Меню» открывает его на весь экран, переход по ссылке, Esc
+// или переход на широкий экран — закрывают.
+(() => {
+  const btn = document.querySelector('.menu-btn');
+  const bar = document.querySelector('.sidebar');
+  if (!btn || !bar) return;
+  const wide = window.matchMedia('(min-width: 1024px)');
+  function set(open) {
+    bar.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('.menu-btn__label').textContent = open ? 'Закрыть' : 'Меню';
+    document.documentElement.classList.toggle('is-menu', open);
+  }
+  btn.addEventListener('click', () => set(!bar.classList.contains('is-open')));
+  bar.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (a && bar.classList.contains('is-open')) set(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });
+  wide.addEventListener('change', (e) => { if (e.matches) set(false); });
+})();

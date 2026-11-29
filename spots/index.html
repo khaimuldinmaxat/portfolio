@@ -18,11 +18,11 @@
   <meta property="og:url" content="https://maxatkhaimuldin.com/spots/">
   <meta property="og:title" content="SPOTS — кейс Максата Хаймулдина">
   <meta property="og:image" content="https://maxatkhaimuldin.com/assets/img/v2/spots-cover-1344.webp">
-  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="icon" href="../assets/icons/favicon.svg?v=frog" type="image/svg+xml">
+  <link rel="icon" href="../assets/icons/favicon-32.png?v=frog" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=frog">
   <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/site.css?v=202611281432">
+  <link rel="stylesheet" href="../assets/css/site.css?v=202611292153">
 </head>
 <body>
 <div class="layout">
@@ -30,7 +30,8 @@
   <aside class="sidebar" aria-label="Меню">
     <div class="sidebar__top">
       <a class="nav-item sidebar__logo" href="../" data-section="top">Максат Хаймулдин</a>
-      <nav class="sidebar__menu" aria-label="Разделы">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-btn__label">Меню</span><svg class="menu-btn__ico menu-btn__ico--open" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg><svg class="menu-btn__ico menu-btn__ico--close" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path d="M2 2h2v2H2zM4 4h2v2H4zM6 6h4v4H6zM10 4h2v2h-2zM12 2h2v2h-2zM4 10h2v2H4zM2 12h2v2H2zM10 10h2v2h-2zM12 12h2v2h-2z"/></svg></button>
+      <nav class="sidebar__menu" id="site-menu" aria-label="Разделы">
         <div class="nav-group">
           <div class="nav-fold">
             <button class="nav-item nav-row nav-toggle--row" type="button" aria-expanded="true" aria-controls="nav-cases">
@@ -66,7 +67,7 @@
   </aside>
 
   <main class="main">
-    <article class="col case">
+    <article class="col case case--spots">
 
       <header class="case-head">
         <h1 class="case-head__title">Spots | Сервис для поиска и организации городских событий и сообществ</h1>
@@ -75,8 +76,7 @@
 
       <p class="callout">Spots — приложение для поиска и организации городских событий и сообществ. Я вёл проект от исследования до финальных макетов: изучил рынок, провел глубинные интервью с 10+ респондентами, спроектировал путь пользователя, создал UI-kit, собрал прототип и провёл usability-тестирование на 5 респондентах.</p>
 
-      <img class="case-img only-light" src="../assets/img/v2/spots-cover-1344.webp" alt="Три экрана приложения SPOTS: главная, онбординг и страница сообщества" width="672" height="420">
-      <img class="case-img only-dark" loading="lazy" src="../assets/img/v2/spots-cover-1344-dark.webp" alt="Три экрана приложения SPOTS: главная, онбординг и страница сообщества" width="672" height="420">
+      <img class="case-img" src="../assets/img/v2/spots-cover-1344.webp?v=2" alt="Три экрана приложения SPOTS: главная, онбординг и страница сообщества" width="672" height="420">
 
       <section>
         <h2 class="section-header">Проблема</h2>
@@ -182,6 +182,6 @@
   </main>
 
 </div>
-<script src="../assets/js/site.js?v=202611281432"></script>
+<script src="../assets/js/site.js?v=202611292153"></script>
 </body>
 </html>

@@ -262,10 +262,13 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 .cases { display: flex; flex-direction: column; gap: 28px; }
 /* Концепты: плитка без пустот на сетке из 12 колонок (промежуток 16). Ряд 1: 5 + 7, ряд 2: 7 + 5.
    В каждом ряду плитки одной высоты, под картинкой подпись «Название ▪ год». Пустые плитки — заглушки до новых шотов */
-.shots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 28px 16px; }
+.shots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
 .shot { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .shot__media { position: relative; height: 420px; background: var(--subtle); overflow: hidden; }
 .shot__media img, .shot__media video { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* видео ровно по своим пропорциям, без пустых полей по бокам: на некоторых видеокартах поля рисуются чёрной полосой */
+.shot__media video { width: auto; max-width: 100%; aspect-ratio: 480 / 940; margin-inline: auto; object-fit: cover; background: #f6f6f6; }
+.shot__soon { position: absolute; inset: 0; display: grid; place-items: center; font-family: "GNF", "Inter", system-ui, sans-serif; font-size: 30px; line-height: 48px; color: var(--text-2); user-select: none; }
 .shot__cap { font-size: 16px; line-height: 24px; }
 .shot--a { grid-column: span 5; }
 .shot--b { grid-column: span 7; }
@@ -408,23 +411,48 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 .stat span { font-size: 16px; line-height: 24px; letter-spacing: 0; color: var(--text-2); }
 
 /* ---------- Мобилка и планшет ---------- */
+.menu-btn { display: none; }
 @media (max-width: 1023px) {
   .layout { display: block; }
+  /* Меню сворачивается в липкую строку: имя слева, «Меню» справа. Открытое — на весь экран. */
   .sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: block;
+    width: auto;
     height: auto;
+    padding: 8px 24px;
     border-right: 0;
     border-bottom: 1px solid var(--border);
-    padding: 20px 24px;
-    gap: 16px;
+    background: var(--bg);
   }
-  .sidebar__top { gap: 16px; }
-  .sidebar__menu { flex-direction: row; flex-wrap: wrap; column-gap: 20px; gap: 0 20px; }
-  .sidebar__menu .nav-group { flex-direction: row; flex-wrap: wrap; column-gap: 20px; }
-  .nav-sub, .nav-toggle, .nav-fold:has(.nav-toggle--row) { display: none !important; }
-  .nav-fold.is-closed .nav-sub { display: none; }
-  .nav-item[aria-current="page"]::before, .mark { left: -14px; }
-  .sidebar__menu .nav-item[aria-current="page"] { margin-left: 14px; }
+  .sidebar__top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0; }
+  .sidebar__menu, .sidebar__tools { display: none; }
+  .menu-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; color: var(--text-2); transition: color 150ms ease; }
+  .menu-btn:hover, .menu-btn:focus-visible, .menu-btn[aria-expanded="true"] { color: var(--text); }
+  .menu-btn__ico { width: 16px; height: 16px; flex: none; }
+  .menu-btn[aria-expanded="true"] .menu-btn__ico--open, .menu-btn[aria-expanded="false"] .menu-btn__ico--close { display: none; }
+  .sidebar.is-open {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding-bottom: 24px;
+    border-bottom: 0;
+  }
+  .sidebar.is-open .sidebar__menu { display: flex; grid-column: 1 / -1; gap: 24px; margin-top: 24px; }
+  .sidebar.is-open .sidebar__tools { display: flex; }
+  .sidebar.is-open .nav-item { padding: 10px 0; }
+  .sidebar.is-open .nav-item--sub { padding: 8px 0; }
+  .sidebar.is-open .sidebar__logo { padding: 7px 0; }
+  html.is-menu { overflow: hidden; }
+  .nav-item[aria-current="page"]::before, .mark { left: -16px; }
 }
 @media (max-width: 720px) {
   body { font-size: 16px; line-height: 24px; }
@@ -436,7 +464,13 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   .stats { flex-wrap: wrap; row-gap: 24px; }
   .stat { flex: 1 1 calc(50% - 8px); }
   .stat b { font-size: 48px; line-height: 48px; }
-  .rows li { align-items: flex-start; flex-direction: column; gap: 2px; }
+  /* Опыт: логотип слева, справа в столбик место, роль, годы — без висящего «/» */
+  .rows li { display: grid; grid-template-columns: 24px 1fr; column-gap: 10px; row-gap: 0; align-items: start; }
+  .row__left { display: contents; }
+  .row__logo { grid-column: 1; grid-row: 1; margin-top: 0; }
+  .row__name, .row__left > .muted, .row__meta { grid-column: 2; }
+  .row__slash { display: none; }
+  .footer { flex-direction: column; align-items: flex-start; gap: 4px; }
   .question { padding: 20px; }
   .intro br { display: none; }
 }
@@ -448,3 +482,21 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Увеличение картинок кейса */
+.case .case-img { cursor: zoom-in; }
+.case .case-img:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+html.is-zoomed { overflow: hidden; }
+.zoom { position: fixed; inset: 0; z-index: 100; overflow: auto; overscroll-behavior: contain; display: grid; place-items: center; padding: 56px 24px; background: rgba(12, 13, 24, .9); cursor: zoom-out; opacity: 0; transition: opacity 180ms ease; }
+.zoom[hidden] { display: none; }
+.zoom.is-open { opacity: 1; }
+.zoom__img { display: block; width: min(100%, 1344px); height: auto; transform: scale(.97); transition: transform 220ms var(--ease); }
+.zoom.is-open .zoom__img { transform: none; }
+.zoom__close { position: fixed; top: 16px; right: 16px; display: grid; place-items: center; width: 40px; height: 40px; color: #ecebe6; opacity: .7; transition: opacity 150ms ease; }
+.zoom__close:hover, .zoom__close:focus-visible { opacity: 1; outline: none; }
+.zoom__close svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .zoom, .zoom__img { transition: none; } .zoom__img { transform: none; } }
+
+/* Кейс SPOTS: всё оранжевое вне экранов — один фирменный цвет приложения */
+.case--spots { --accent: #ff5100; --spots: #ff5100; }
+.case--spots .question { color: #151513; }

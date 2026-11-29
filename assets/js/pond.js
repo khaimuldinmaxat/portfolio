@@ -257,8 +257,8 @@
     await wait(300);
     setFrog('idle');
     respawn(c);
-    // «...наелась, ква?» — только когда поймала сама; на поимку посетителем реплики нет
-    if (who === 'visitor') caughtOnce = true;
+    // Поймал посетитель — «...метко!», поймала сама — «...наелась, ква?»
+    if (who === 'visitor') { caughtOnce = true; praise(); }
     else sayNow('frog');
     const next = queue.shift();
     if (next) { await wait(250); hunt(next, 'visitor'); return; }
@@ -336,6 +336,14 @@
   // чтобы подсказку не пропустили
   let caughtOnce = false;
   const lastSaid = {};
+  // «...метко!» после каждой поимки посетителем, но не чаще раза в 8 с — серией кликов не заспамить
+  let lastPraise = 0;
+  function praise() {
+    const now = Date.now();
+    if (speaking || now - lastPraise < 8000) return;
+    lastPraise = now;
+    say('metko', schedule);
+  }
   function sayNow(key) {
     const now = Date.now();
     if (!caughtOnce) return;
