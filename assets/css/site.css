@@ -502,7 +502,65 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Кейс SPOTS: всё оранжевое вне экранов — один цвет #FFB373 (линии и цифры), фон — его светлый тон */
-.case--spots { --spots: #ffdccc; --accent: #ffb373; }
+/* Кейс SPOTS: всё оранжевое вне экранов — один цвет #FF8A3D (линии и цифры), фон — его светлый тон */
+.case--spots { --spots: #ffdccc; --accent: #ff8a3d; }
 html[data-theme="dark"] .case--spots { --spots: #492412; }
 .case--spots .callout, .case--spots .quote { border-left-color: var(--accent); }
+
+/* ---------- Кейс SPOTS: три живых экрана вместо обложки ---------- */
+/* Сцена 672 × 420 как раньше; каждый экран — 390 × 844, уменьшенный через --k (его задаёт site.js по ширине сцены) */
+.shots { position: relative; width: 100%; aspect-ratio: 672 / 420; background: var(--spots); overflow: hidden; }
+.sp { position: absolute; top: 4.7619%; width: 26.1905%; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 14.1% / 6.52%; box-shadow: 0 8px 24px rgba(60, 30, 10, .14); background: #f7f7f9; }
+html[data-theme="dark"] .sp { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.sp--home { left: 7.1429%; }
+.sp--onb { left: 36.9048%; }
+.sp--comm { left: 66.6667%; }
+.sp__in { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; transform: scale(var(--k, .4513)); }
+.sp__in img, .sp__in .win, .sp__in .art, .sp__in .glass { position: absolute; display: block; max-width: none; }
+.sp__fill { left: 0; top: 0; width: 390px; height: auto; }
+.sp__in .fix { height: auto; }
+.hind { position: absolute; left: 128px; top: 831px; width: 134px; height: 5px; border-radius: 3px; background: #0c0407; }
+.win { left: 0; width: 390px; overflow: hidden; background: #f7f7f9; }
+.gl { position: absolute; background: rgba(250,250,252,.55); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 4px 14px rgba(0,0,0,.12); box-sizing: border-box; }
+.gl--c { width: 44px; height: 44px; border-radius: 50%; }
+.gl--bar { width: 350px; height: 62px; border-radius: 31px; }
+.gl__on { position: absolute; left: 4px; top: 3px; width: 70px; height: 54px; border-radius: 27px; background: rgba(255,255,255,.92); }
+.glass { border-radius: 31px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.belt { position: absolute; left: 0; top: 0; will-change: transform; }
+.belt--hero { width: 4056px; height: 240px; background: url("../img/spots-screens/home-hero.webp") 0 0 / 1014px 240px repeat-x; transform: translateX(-306px); animation: shots-hero 9s infinite; }
+.belt--dates { animation: shots-dates 9s infinite; }
+.belt--cards { animation: shots-cards 9s infinite; }
+/* Главная: баннеры листаются по кругу (шаг 338), даты и карточки событий съезжают и возвращаются */
+@keyframes shots-hero {
+  0%, 18%   { transform: translateX(-306px); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  25%, 52%  { transform: translateX(-644px); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  59%, 80%  { transform: translateX(-982px); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  87%, 100% { transform: translateX(-1320px); }
+}
+@keyframes shots-dates {
+  0%, 10%  { transform: translateX(0); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  18%, 62% { transform: translateX(-84px); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  70%, 100% { transform: translateX(0); }
+}
+@keyframes shots-cards {
+  0%, 34%  { transform: translateX(0); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  43%, 78% { transform: translateX(-154px); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  87%, 100% { transform: translateX(0); }
+}
+/* Онбординг: иллюстрация собрана из отдельных камешков, каждый чуть плавает и покачивается, солнышко дышит */
+.art { left: 20px; top: 78px; width: 350px; height: 454px; overflow: hidden; background: #f7f7f9; }
+.pb { animation: shots-pb var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate; will-change: transform; }
+.pb--sun { animation: shots-sun 2.6s ease-in-out infinite alternate; }
+@keyframes shots-pb { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
+@keyframes shots-sun { from { transform: scale(.96) rotate(-5deg); } to { transform: scale(1.07) rotate(5deg); } }
+/* Сообщество: страница плавно скроллится вниз и возвращается, обложка стоит на месте */
+.page { position: absolute; left: 0; top: 0; width: 390px; height: 844px; animation: shots-scroll 9s infinite; will-change: transform; }
+@keyframes shots-scroll {
+  0%, 10%  { transform: translateY(0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  38%, 58% { transform: translateY(-330px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  86%, 100% { transform: translateY(0); }
+}
+.shots.is-paused .belt, .shots.is-paused .pb, .shots.is-paused .page { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .belt, .pb, .page { animation: none; }
+}
