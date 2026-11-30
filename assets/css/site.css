@@ -247,6 +247,8 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 .speech__clip { position: absolute; left: 0; top: 0; height: 18px; width: 136px; overflow: hidden; }
 .speech__clip svg { display: block; }
 .speech__clip svg[hidden] { display: none; }
+/* вторая строка приветствия — подсказка — приглушена цветом второстепенного текста */
+.speech__clip .dim { fill: var(--text-2); }
 .speech__cursor { position: absolute; left: 137px; top: 1.5px; width: 6px; height: 15px; background: currentColor; }
 .speech.is-idle .speech__cursor { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
