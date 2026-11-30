@@ -180,21 +180,6 @@
   vids.forEach((v) => io.observe(v));
 })();
 
-// Кейс SPOTS: три экрана на обложке. Масштаб экранов подгоняется под ширину сцены (--k),
-// анимация ставится на паузу, пока сцена вне экрана.
-(() => {
-  const shots = document.querySelector('.shots');
-  if (!shots) return;
-  const fit = () => shots.style.setProperty('--k', (shots.clientWidth * 176 / 672 / 390).toFixed(5));
-  fit();
-  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(shots); else window.addEventListener('resize', fit);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      entries.forEach((e) => shots.classList.toggle('is-paused', !e.isIntersecting));
-    }, { rootMargin: '100px 0px' }).observe(shots);
-  }
-})();
-
 // Мобилка: меню в липкой строке. «Меню» открывает его на весь экран, переход по ссылке, Esc
 // или переход на широкий экран — закрывают.
 (() => {
