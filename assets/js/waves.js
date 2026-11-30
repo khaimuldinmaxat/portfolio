@@ -13,6 +13,7 @@
   const START = 9.9;  // кадр, на котором карточка стоит в покое
   const EASE = 0.35;  // разгон и торможение, с
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const always = window.matchMedia('(hover: none), (max-width: 720px)');
 
   const dist = new Float32Array(COLS * ROWS);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -56,10 +57,14 @@
     function play() { if (reduce) return; target = 1; if (!raf) raf = requestAnimationFrame(tick); }
     function pause() { target = 0; }
 
-    card.addEventListener('pointerenter', play);
-    card.addEventListener('pointerleave', pause);
-    card.addEventListener('focus', play);
-    card.addEventListener('blur', pause);
+    // На телефоне наведения нет: волны идут постоянно, пока обложка на экране
+    if (always.matches && 'IntersectionObserver' in window) {
+      new IntersectionObserver((e) => { e[0].isIntersecting ? play() : pause(); }, { threshold: 0.05 }).observe(card);
+    }
+    card.addEventListener('pointerenter', () => { if (!always.matches) play(); });
+    card.addEventListener('pointerleave', () => { if (!always.matches) pause(); });
+    card.addEventListener('focus', () => { if (!always.matches) play(); });
+    card.addEventListener('blur', () => { if (!always.matches) pause(); });
     draw();
   });
 })();

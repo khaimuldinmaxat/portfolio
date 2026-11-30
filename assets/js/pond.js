@@ -10,10 +10,19 @@
   function fit() {
     stages.forEach((st) => {
       const box = st.parentElement;
-      const W = +st.dataset.w, H = +st.dataset.h;
+      // На узком экране пруд складывается в два ряда: у сцены своя высота (data-hm)
+      const narrow = st.dataset.hm && window.matchMedia('(max-width: 720px)').matches;
+      const W = +st.dataset.w, H = +(narrow ? st.dataset.hm : st.dataset.h);
       const s = box.clientHeight / H;
       st.style.setProperty('--s', s);
-      st.style.setProperty('--x', (box.clientWidth - W * s) / 2 + 'px');
+      const x = (box.clientWidth - W * s) / 2;
+      st.style.setProperty('--x', x + 'px');
+      // Реплика на телефоне крупнее сцены (до ×1,5), но не шире свободного места справа от головы
+      const sp = st.querySelector('.speech');
+      if (sp) {
+        const room = box.clientWidth - 10 - (681 * s + x);
+        st.style.setProperty('--k', Math.max(1, Math.min(1.5, room / (170 * s))).toFixed(3));
+      }
     });
   }
   fit();

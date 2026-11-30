@@ -29,6 +29,34 @@
   const SLOTS = [[580, 18, 'solid'], [320, 30, 'notched'], [710, 120, 'notched'], [60, 22, 'solid'],
     [970, 112, 'solid'], [1080, 20, 'solid'], [190, 118, 'notched']];
 
+  // ---------- Раскладка: на телефоне виден лишь центр пруда ----------
+  // Сцена 1200 px, масштаб по высоте, окно 390 px показывает ~640 px сцены. Чтобы кувшинки не уходили за край,
+  // пруд на узком экране складывается пополам: левая половина — верхний ряд, правая — нижний.
+  // У каждой кувшинки хранится «десктопное» место (data-ox/oy), реальное считает put().
+  const narrow = window.matchMedia('(max-width: 720px)');
+  // Ширина ряда подгоняется под экран: поля 20 px с каждой стороны, кувшинки центрируются
+  function fold(x, y) {
+    if (!narrow.matches) return [x, y];
+    const box = stage.parentElement, sc = box.clientHeight / 360 || 0.61;
+    const vis = box.clientWidth / sc, m = 20 / sc;
+    const range = Math.min(vis - 2 * m - 93, 580 * 0.85);
+    const left = 600 - (range + 93) / 2;
+    return [left + (x % 600) * range / 580, y + (x >= 600 ? 180 : 0)];
+  }
+  function put(el, x, y, dx, dy) {
+    el.dataset.ox = x; el.dataset.oy = y;
+    el.dataset.dx = dx || 0; el.dataset.dy = dy || 0;
+    const [px, py] = fold(x, y);
+    el.style.left = px + (dx || 0) + 'px';
+    el.style.top = py + (dy || 0) + 'px';
+  }
+  function relayout() {
+    stage.querySelectorAll('[data-ox]').forEach((el) => put(el, +el.dataset.ox, +el.dataset.oy, +el.dataset.dx, +el.dataset.dy));
+  }
+  stage.querySelectorAll('.lily--free, .water').forEach((el) => put(el, parseFloat(el.style.left), parseFloat(el.style.top)));
+  if (narrow.addEventListener) narrow.addEventListener('change', relayout);
+  if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(stage.parentElement);
+
   // ---------- Бумажка Pixel/Paper 8×9 ----------
   const GRID = ['.OOOOO..', 'OLLLLMO.', 'OLLLLMMO', 'OLSSLOOO', 'OLLLLLLO', 'OLSSSSLO', 'OLLLLLLO', 'OLLLLLLO', '.OOOOOO.'];
   function paperSVG(color) {
@@ -70,12 +98,12 @@
   function makeFlower(x, y, type, msg, own) {
     const glow = document.createElement('span');
     glow.className = 'pond-glow night-only';
-    glow.style.cssText = 'left:' + (x + 28) + 'px;top:' + (y + 3) + 'px;background:' + PAPER[msg.color][0];
+    glow.style.cssText = 'background:' + PAPER[msg.color][0];
+    put(glow, x, y, 28, 3);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'spr lily lily--note';
-    b.style.left = x + 'px';
-    b.style.top = y + 'px';
+    put(b, x, y);
     b.style.setProperty('--d', (-Math.random() * 2).toFixed(2) + 's'); // своя фаза покачивания и ряби
     b.setAttribute('aria-label', 'Открыть сообщение' + (msg.name ? ' от ' + msg.name : ''));
     b.innerHTML = '<span class="lily__ripple rip rip--loop">' + [1, 2, 3].map((i) => '<img src="' + DIR + 'lily-ripple-' + i + '.png?v=2" alt="">').join('') + '</span><img class="lily__body" alt="" width="93" height="51">';
@@ -103,7 +131,7 @@
       const pad = frees[m.slot];
       if (!pad || pad.hidden) return;
       pad.hidden = true;
-      makeFlower(parseFloat(pad.style.left), parseFloat(pad.style.top), 'notched', m, true);
+      makeFlower(+pad.dataset.ox, +pad.dataset.oy, 'notched', m, true);
     });
   }
   fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' })
@@ -295,9 +323,9 @@
   // Сообщение уменьшается в точку → падает на кувшинку, круг ряби → цветок Bud → Half → Open по 160 мс.
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   async function plant(pad, msg) {
-    const x = parseFloat(pad.style.left), y = parseFloat(pad.style.top);
     pad.hidden = true;
-    const flower = makeFlower(x, y, 'notched', msg, true);
+    const flower = makeFlower(+pad.dataset.ox, +pad.dataset.oy, 'notched', msg, true);
+    const x = parseFloat(flower.style.left), y = parseFloat(flower.style.top);
     const img = flower.querySelector('.lily__body');
     if (reduce) return;
     img.src = DIR + 'pad.png';
