@@ -284,8 +284,9 @@
   // ---------- Реплики ----------
   // Печатаются по букве (40 мс на символ), мигающий курсор; реплика висит, пока её не сменит следующая.
   // Порядок (решение Максата 30.11), по кругу не ходим:
-  //   «привет» → через 2 с подсказка «тыкни на стрекозу / светлячка» — висит, пока посетитель никого не поймал →
-  //   «метко!» → «наелась, ква?» → ночью «не спится?» → «внизу мне можно оставить сообщение» — остаётся висеть.
+  //   сразу две строки: «привет, я максат!» и под ней «тыкни на стрекозу / светлячка» — висят, пока посетитель
+  //   никого не поймал → «метко!» → «наелась, ква?» → ночью «не спится?» → «внизу мне можно оставить сообщение»
+  //   — остаётся висеть. Каждая реплика до последней держится 8 с.
   const speech = scene.querySelector('.speech');
   const clip = speech.querySelector('.speech__clip');
   const cursor = speech.querySelector('.speech__cursor');
@@ -304,6 +305,7 @@
     };
   });
   const narrowMq = window.matchMedia('(max-width: 720px)');
+  const HOLD = 8000;
   let speaking = false, loopTimer = 0, current = null, speechQueue = [];
 
   // Открыть первые i символов реплики и поставить курсор за последним
@@ -352,13 +354,13 @@
   }
 
   const fits = (k) => { const w = PHRASES[k].when; return (w !== 'day' && w !== 'night') || (w === 'night') === isNight(); };
-  // Хвост последовательности после «метко»: реплики идут одна за другой по ~3,5 с, последняя остаётся
+  // Хвост последовательности после «метко»: реплики идут одна за другой по 8 с, последняя остаётся
   function playQueue() {
     clearTimeout(loopTimer);
     const key = speechQueue.shift();
     if (!key) return;
     if (!speechQueue.length) { say(key); return; }
-    say(key, () => { loopTimer = setTimeout(playQueue, 3500); });
+    say(key, () => { loopTimer = setTimeout(playQueue, HOLD); });
   }
 
   // «...метко!» — на первую поимку посетителем; потом хвост последовательности
@@ -371,15 +373,14 @@
       loopTimer = setTimeout(() => {
         speechQueue = ['frog', 'sleepless', 'bottom'].filter(fits);
         playQueue();
-      }, 3500);
+      }, HOLD);
     });
   }
 
-  // Приветствие висит недолго, следом сразу подсказка «тыкни на стрекозу / светлячка»,
-  // чтобы её заметили до того, как пролистают шапку
-  function hint() { say(isNight() ? 'fireflies' : 'dragonflies'); }
+  // Приветствие и подсказка выходят сразу вдвоём, чтобы подсказку заметили до того, как пролистают шапку
+  function hint() { say(isNight() ? 'intro-night' : 'intro-day'); }
   speech.classList.add('is-hidden');
-  setTimeout(() => say('greet', () => setTimeout(() => { if (current === 'greet' && !speaking) hint(); }, 2000)), 700);
+  setTimeout(hint, 700);
   // Смена дня и ночи: если висит реплика другого времени суток — сразу заменить подходящей
   document.addEventListener('themechange', () => {
     const w = current && PHRASES[current].when;
