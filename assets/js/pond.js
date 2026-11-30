@@ -266,9 +266,8 @@
     await wait(300);
     setFrog('idle');
     respawn(c);
-    // Поймал посетитель — «...метко!», поймала сама — «...наелась, ква?»
+    // Поймал посетитель — «...метко!» и дальше по порядку реплик; лягушка сама ловит молча
     if (who === 'visitor') { caughtOnce = true; praise(); }
-    else sayNow('frog');
     const next = queue.shift();
     if (next) { await wait(250); hunt(next, 'visitor'); return; }
     frogBusy = false;
@@ -283,27 +282,52 @@
   }, 300);
 
   // ---------- Реплики ----------
-  // Печатаются по букве (40 мс на символ), мигающий курсор, висят 3–4 с, исчезают за 150 мс.
-  // Сначала приветствие, дальше раз в 15–20 с случайная реплика по времени суток.
+  // Печатаются по букве (40 мс на символ), мигающий курсор; реплика висит, пока её не сменит следующая.
+  // Порядок (решение Максата 30.11), по кругу не ходим:
+  //   «привет» → через 2 с подсказка «тыкни на стрекозу / светлячка» — висит, пока посетитель никого не поймал →
+  //   «метко!» → «наелась, ква?» → ночью «не спится?» → «внизу мне можно оставить сообщение» — остаётся висеть.
   const speech = scene.querySelector('.speech');
   const clip = speech.querySelector('.speech__clip');
   const cursor = speech.querySelector('.speech__cursor');
+  const BASE_TOP = 186, LINE = 20;
   // Каждая реплика — текст шрифтом GNF в кривых. data-edges — правый край каждого символа
   // (до него открываем текст), data-adv — где кончается символ (за ним через 3 px курсор).
-  // data-when: day / night — по времени суток, catch — только сразу после поимки.
+  // data-split — сколько символов в первой строке у двухстрочной реплики (для узкого экрана; ключ с «-2»).
   const PHRASES = {};
   clip.querySelectorAll('svg[data-phrase]').forEach((svg) => {
     PHRASES[svg.dataset.phrase] = {
       svg, when: svg.dataset.when || '',
       edges: svg.dataset.edges.split(',').map(Number),
       adv: svg.dataset.adv.split(',').map(Number),
+      split: +svg.dataset.split || 0,
+      w: +svg.getAttribute('width'), h: +svg.getAttribute('height'),
     };
   });
-  let speaking = false, loopTimer = 0;
+  const narrowMq = window.matchMedia('(max-width: 720px)');
+  let speaking = false, loopTimer = 0, current = null, speechQueue = [];
 
-  // Реплика остаётся на месте с мигающим курсором, пока её не сменит следующая
-  let current = null;
+  // Открыть первые i символов реплики и поставить курсор за последним
+  function reveal(ph, i) {
+    const e = i ? ph.edges[i - 1] : 0, a = i ? ph.adv[i - 1] : 0;
+    if (!ph.split) {
+      clip.style.clipPath = '';
+      clip.style.width = e + 'px';
+      cursor.style.left = a + 3 + 'px';
+      cursor.style.top = '';
+      return;
+    }
+    clip.style.width = ph.w + 'px';
+    const second = i > ph.split;
+    clip.style.clipPath = second
+      ? 'polygon(0 0,' + ph.w + 'px 0,' + ph.w + 'px ' + LINE + 'px,' + e + 'px ' + LINE + 'px,' + e + 'px ' + ph.h + 'px,0 ' + ph.h + 'px)'
+      : 'polygon(0 0,' + e + 'px 0,' + e + 'px ' + LINE + 'px,0 ' + LINE + 'px)';
+    cursor.style.left = a + 3 + 'px';
+    cursor.style.top = 1.5 + (second ? LINE : 0) + 'px';
+  }
+
   function say(key, done) {
+    // на узком экране справа от головы мало места: длинная реплика идёт в две строки
+    if (narrowMq.matches && PHRASES[key + '-2']) key += '-2';
     const ph = PHRASES[key];
     if (!ph) { if (done) done(); return; }
     speaking = true;
@@ -311,12 +335,13 @@
       current = key;
       Object.values(PHRASES).forEach((p) => p.svg.toggleAttribute('hidden', p !== ph));
       speech.style.left = ph.svg.dataset.left + 'px';
-      clip.style.width = '0px';
+      speech.style.top = (ph.split ? BASE_TOP - LINE / 2 : BASE_TOP) + 'px'; // две строки — по центру на уровне глаз
+      clip.style.height = ph.h + 'px';
+      reveal(ph, 0);
       speech.classList.remove('is-hidden', 'is-idle');
       let i = 0;
       (function step() {
-        clip.style.width = (i ? ph.edges[i - 1] : 0) + 'px';
-        cursor.style.left = (i ? ph.adv[i - 1] : 0) + 3 + 'px';
+        reveal(ph, i);
         if (i < ph.edges.length) { i++; setTimeout(step, 40); return; }
         speech.classList.add('is-idle');
         speaking = false;
@@ -325,66 +350,44 @@
     };
     if (current) { speech.classList.add('is-hidden'); setTimeout(start, 150); } else start();
   }
-  function pool() {
-    return Object.keys(PHRASES).filter((k) => {
-      const w = PHRASES[k].when;
-      return k !== 'greet' && w !== 'catch' && (!w || (w === 'night') === isNight());
-    });
-  }
-  function schedule() {
+
+  const fits = (k) => { const w = PHRASES[k].when; return (w !== 'day' && w !== 'night') || (w === 'night') === isNight(); };
+  // Хвост последовательности после «метко»: реплики идут одна за другой по ~3,5 с, последняя остаётся
+  function playQueue() {
     clearTimeout(loopTimer);
-    loopTimer = setTimeout(() => {
-      const list = pool().filter((k) => k !== current);
-      if (!caughtOnce || !list.length || speaking) return schedule();
-      say(list[Math.floor(Math.random() * list.length)], schedule);
-    }, rnd(15000, 20000));
+    const key = speechQueue.shift();
+    if (!key) return;
+    if (!speechQueue.length) { say(key); return; }
+    say(key, () => { loopTimer = setTimeout(playQueue, 3500); });
   }
-  // Сразу после поимки лягушкой: «...наелась, ква?»
-  // Реплики после поимки — не на каждую: первая сразу, дальше не чаще раза в 45 с, иначе это спам
-  // Пока посетитель не поймал ни одного насекомого, висит подсказка «лови…» — других реплик нет,
-  // чтобы подсказку не пропустили
-  let caughtOnce = false;
-  const lastSaid = {};
-  // «...метко!» — только на первую поимку посетителем: висит ~3,5 с, потом сменяется обычной репликой
-  let praised = false;
+
+  // «...метко!» — на первую поимку посетителем; потом хвост последовательности
+  let caughtOnce = false, praised = false;
   function praise() {
-    if (praised || speaking) return;
+    if (praised) return;
+    if (speaking) { setTimeout(praise, 300); return; } // поймал, пока печаталась реплика — подождать
     praised = true;
     say('metko', () => {
-      clearTimeout(loopTimer);
       loopTimer = setTimeout(() => {
-        // подсказку «тыкни…» после поимки не повторяем; если других реплик нет — приветствие
-        let list = pool().filter((k) => k !== current && k !== 'dragonflies' && k !== 'fireflies');
-        if (!list.length) list = ['greet'];
-        if (speaking) { schedule(); return; }
-        say(list[Math.floor(Math.random() * list.length)], schedule);
+        speechQueue = ['frog', 'sleepless', 'bottom'].filter(fits);
+        playQueue();
       }, 3500);
     });
   }
-  function sayNow(key) {
-    const now = Date.now();
-    if (!caughtOnce) return;
-    if (!PHRASES[key] || speaking || now - (lastSaid[key] || -Infinity) < 45000) return;
-    lastSaid[key] = now;
-    say(key, schedule);
-  }
 
-  // Приветствие висит недолго, следом сразу подсказка «лови стрекоз!» или «лови светлячков!»,
+  // Приветствие висит недолго, следом сразу подсказка «тыкни на стрекозу / светлячка»,
   // чтобы её заметили до того, как пролистают шапку
-  function hint() {
-    const key = isNight() ? 'fireflies' : 'dragonflies';
-    say(PHRASES[key] ? key : pool()[0], schedule);
-  }
+  function hint() { say(isNight() ? 'fireflies' : 'dragonflies'); }
   speech.classList.add('is-hidden');
   setTimeout(() => say('greet', () => setTimeout(() => { if (current === 'greet' && !speaking) hint(); }, 2000)), 700);
   // Смена дня и ночи: если висит реплика другого времени суток — сразу заменить подходящей
   document.addEventListener('themechange', () => {
     const w = current && PHRASES[current].when;
-    if ((w === 'day' || w === 'night') && (w === 'night') !== isNight() && !speaking) {
-      if (!caughtOnce) { hint(); return; }
-      const list = pool();
-      if (list.length) say(list[Math.floor(Math.random() * list.length)], schedule);
-    }
+    if ((w !== 'day' && w !== 'night') || (w === 'night') === isNight() || speaking) return;
+    if (!caughtOnce) { hint(); return; }
+    clearTimeout(loopTimer);
+    speechQueue = speechQueue.filter(fits);
+    if (speechQueue.length) playQueue(); else say('bottom');
   });
 
   // ---------- Смена дня и ночи из меню ----------

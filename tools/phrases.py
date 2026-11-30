@@ -34,3 +34,29 @@ def adv_list(text, ls_pct=0.0):
         out.append(round(x, 2))
         x += ls
     return out
+
+
+# Реплика в несколько строк (для узкого экрана): строки выровнены влево, расстояние между базовыми линиями LINE.
+# edges и adv считаются по символам всех строк подряд (пробел на стыке строк не считается), левый край каждой строки — 0.
+LINE = 20
+def build_lines(lines, ls_pct=0.0):
+    d = []; edges = []; adv = []; width = 0.0
+    for n, text in enumerate(lines):
+        pen_y = BASE + LINE * n
+        x = 0.0; ink_r = 0.0
+        ls = SIZE * ls_pct / 100
+        for i, ch in enumerate(text):
+            g = cmap[ord(ch)]
+            a = hmtx[g][0] * S
+            bp = BoundsPen(gs); gs[g].draw(bp)
+            if bp.bounds:
+                pen = SVGPathPen(gs, ntos=lambda v: ('%.3f' % v).rstrip('0').rstrip('.'))
+                gs[g].draw(TransformPen(pen, (S, 0, 0, -S, x, pen_y)))
+                d.append(pen.getCommands())
+                ink_r = x + bp.bounds[2] * S
+            edges.append(round(ink_r, 2))
+            x += a
+            adv.append(round(x, 2))
+            x += ls
+        width = max(width, x)
+    return {'d': ''.join(d), 'edges': edges, 'adv': adv, 'width': width, 'height': 18 + LINE * (len(lines) - 1)}
