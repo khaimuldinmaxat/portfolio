@@ -502,7 +502,10 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Кейс SPOTS: всё оранжевое вне экранов — один цвет #FF8A3D (линии и цифры), фон — его светлый тон */
-.case--spots { --spots: #ffdccc; --accent: #ff8a3d; }
-html[data-theme="dark"] .case--spots { --spots: #492412; }
+/* Кейс SPOTS: линии и цифры #FF8A3D; фон обложки и плашки с вопросом #FFB373, ночью терракота #62301A (как фон видео обложки) */
+.case--spots { --spots: #ffb373; --accent: #ff8a3d; }
+html[data-theme="dark"] .case--spots { --spots: #62301a; }
 .case--spots .callout, .case--spots .quote { border-left-color: var(--accent); }
+
+/* Кейс SPOTS: видео обложки (свой файл для каждой темы, грузится только видимое) */
+video.case-img { display: block; height: auto; aspect-ratio: 672 / 420; background: var(--spots); }
