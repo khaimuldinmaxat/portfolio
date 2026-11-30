@@ -180,50 +180,6 @@
   vids.forEach((v) => io.observe(v));
 })();
 
-// Картинки в кейсе увеличиваются по клику: тёмная подложка, картинка во всю ширину, длинные листаются.
-// Закрыть — клик, Esc или кнопка; фокус возвращается на картинку.
-(() => {
-  const imgs = document.querySelectorAll('.case .case-img');
-  if (!imgs.length) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const box = document.createElement('div');
-  box.className = 'zoom';
-  box.hidden = true;
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'Увеличенная картинка');
-  box.innerHTML = '<button class="zoom__close" type="button" aria-label="Закрыть"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path d="M1 1h2v2H1zM3 3h2v2H3zM5 5h2v2H5zM7 7h2v2H7zM9 9h2v2H9zM11 11h2v2h-2zM13 13h2v2h-2zM13 1h2v2h-2zM11 3h2v2h-2zM9 5h2v2H9zM5 9h2v2H5zM3 11h2v2H3zM1 13h2v2H1z"/></svg></button><img class="zoom__img" alt="">';
-  document.body.appendChild(box);
-  const big = box.querySelector('.zoom__img');
-  let opener = null;
-  function open(img) {
-    opener = img;
-    big.src = img.currentSrc || img.src;
-    big.alt = img.alt;
-    box.hidden = false;
-    box.scrollTop = 0;
-    document.documentElement.classList.add('is-zoomed');
-    requestAnimationFrame(() => box.classList.add('is-open'));
-    box.querySelector('.zoom__close').focus({ preventScroll: true });
-  }
-  function close() {
-    if (box.hidden) return;
-    box.classList.remove('is-open');
-    document.documentElement.classList.remove('is-zoomed');
-    setTimeout(() => { box.hidden = true; big.removeAttribute('src'); }, reduce ? 0 : 180);
-    if (opener) opener.focus({ preventScroll: true });
-  }
-  imgs.forEach((img) => {
-    img.tabIndex = 0;
-    img.setAttribute('role', 'button');
-    img.setAttribute('aria-label', 'Увеличить: ' + img.alt);
-    img.addEventListener('click', () => open(img));
-    img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img); } });
-  });
-  box.addEventListener('click', close);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-})();
-
 // Мобилка: меню в липкой строке. «Меню» открывает его на весь экран, переход по ссылке, Esc
 // или переход на широкий экран — закрывают.
 (() => {

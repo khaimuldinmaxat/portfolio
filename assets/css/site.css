@@ -502,22 +502,7 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Увеличение картинок кейса */
-.case .case-img { cursor: zoom-in; }
-.case .case-img:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-html.is-zoomed { overflow: hidden; }
-.zoom { position: fixed; inset: 0; z-index: 100; overflow: auto; overscroll-behavior: contain; display: grid; place-items: center; padding: 56px 24px; background: rgba(12, 13, 24, .9); cursor: zoom-out; opacity: 0; transition: opacity 180ms ease; }
-.zoom[hidden] { display: none; }
-.zoom.is-open { opacity: 1; }
-.zoom__img { display: block; width: min(100%, 1344px); height: auto; transform: scale(.97); transition: transform 220ms var(--ease); }
-.zoom.is-open .zoom__img { transform: none; }
-.zoom__close { position: fixed; top: 16px; right: 16px; display: grid; place-items: center; width: 40px; height: 40px; color: #ecebe6; opacity: .7; transition: opacity 150ms ease; }
-.zoom__close:hover, .zoom__close:focus-visible { opacity: 1; outline: none; }
-.zoom__close svg { width: 16px; height: 16px; }
-@media (prefers-reduced-motion: reduce) { .zoom, .zoom__img { transition: none; } .zoom__img { transform: none; } }
-
-/* Кейс SPOTS: всё оранжевое вне экранов — один фирменный цвет приложения */
-/* Фон — светлый тон фирменного оранжевого, линии и цифры — сам оранжевый */
-.case--spots { --spots: #ffdccc; }
+/* Кейс SPOTS: всё оранжевое вне экранов — один цвет #FFB373 (линии и цифры), фон — его светлый тон */
+.case--spots { --spots: #ffdccc; --accent: #ffb373; }
 html[data-theme="dark"] .case--spots { --spots: #492412; }
 .case--spots .callout, .case--spots .quote { border-left-color: var(--accent); }
