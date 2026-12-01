@@ -198,12 +198,11 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
 .reeds__wave { left: 0; top: 69px; width: 39px; height: 3px; }
 .reeds__wave img, .plant__wave img { animation: .8s steps(1) infinite fr2a; }
 .reeds__wave img + img, .plant__wave img + img { opacity: 0; animation-name: fr2b; }
-/* Боковые растения: ирис 21×27 и хвощ 25×27 px, ×3; нижний ряд — линия воды */
-.plant { height: 81px; }
-.plant--iris { width: 63px; }
-.plant--horse { width: 75px; }
-.plant > img { height: 81px; image-rendering: pixelated; }
-.plant__wave { position: absolute; left: 0; top: 78px; width: 100%; height: 3px; }
+/* Боковые растения: ирис 17×22 и хвощ 19×23 px, ×3; нижний ряд — линия воды. В тёмной теме контур светлее (#4a5578), иначе тонкие стебли сливаются с фоном */
+.plant--iris { width: 51px; height: 66px; }
+.plant--horse { width: 57px; height: 69px; }
+.plant > img { height: 100%; image-rendering: pixelated; }
+.plant__wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; }
 .plant__wave img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 
 .lily { width: 93px; height: 51px; }
@@ -529,8 +528,10 @@ video.case-img { display: block; height: auto; aspect-ratio: 672 / 420; backgrou
 @media (min-width: 1240px) {
   .side-plants { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
   /* Отступ растения от края колонки (--g) взят из макета Figma; на узких экранах поджимается, чтобы растение не вылезало за поле */
-  .plant--iris { --w: 63px; }
-  .plant--horse { --w: 75px; }
+  .plant--iris { --w: 51px; }
+  .plant--horse { --w: 57px; }
+  .reeds.side-plant { --w: 39px; }
+  .lily.side-plant { --w: 93px; }
   .side-plant--l { right: calc(50% + var(--col) / 2 + min(var(--g, 60px), 50% - var(--col) / 2 - var(--w) - 8px)); }
   .side-plant--r { left: calc(50% + var(--col) / 2 + min(var(--g, 60px), 50% - var(--col) / 2 - var(--w) - 8px)); }
 }
