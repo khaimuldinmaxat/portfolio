@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- Каркас ---------- */
 .layout { display: flex; align-items: flex-start; min-height: 100vh; }
-.main { flex: 1; min-width: 0; max-width: var(--main); }
+.main { flex: 1; min-width: 0; max-width: var(--main); position: relative; }
 .col { width: min(var(--col), 100% - 48px); margin: 0 auto; }
 
 /* ---------- Боковое меню ---------- */
@@ -516,3 +516,13 @@ video.case-img { display: block; height: auto; aspect-ratio: 672 / 420; backgrou
 .nav-ico.is-copied .nav-ico__copy { display: none !important; }
 .nav-ico.is-copied .nav-ico__done { display: block !important; }
 .nav-ico.is-copied .nav-ico__i { color: var(--text); }
+
+/* ---------- Растения по бокам страницы (только на широких экранах) ---------- */
+.side-plants { display: none; }
+@media (min-width: 1240px) {
+  .side-plants { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  /* Слева — от левого края колонки наружу, справа — от правого */
+  .side-plant--l { right: calc(50% + var(--col) / 2 + 28px + var(--o, 0px)); }
+  .side-plant--r { left: calc(50% + var(--col) / 2 + 28px + var(--o, 0px)); }
+}
+html[data-theme="dark"] .side-plant { opacity: .6; }
