@@ -109,7 +109,7 @@
     b.innerHTML = '<span class="lily__ripple rip rip--loop">' + [1, 2, 3].map((i) => '<img src="' + DIR + 'lily-ripple-' + i + '.png?v=2" alt="">').join('') + '</span><img class="lily__body" alt="" width="93" height="51">';
     b.querySelector('.lily__body').src = lilySrc(type, 'open', msg.color);
     // Повторный клик по тому же цветку закрывает письмо
-    b.addEventListener('click', (e) => { e.stopPropagation(); if (!card.hidden && noteLily === b) closeAll(); else openNote(b, msg, own); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (!card.hidden && noteLily === b) closeAll(); else { if (window.sfx) window.sfx('plop'); openNote(b, msg, own); } });
     stage.insertBefore(glow, stage.querySelector('.firefly'));
     stage.insertBefore(b, stage.querySelector('.firefly'));
     return b;
@@ -273,6 +273,7 @@
     pad.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!form.hidden && anchor === pad) { closeAll(); return; }
+      if (window.sfx) window.sfx('plop');
       cursor.style.display = 'none'; openForm(pad);
     });
   });
@@ -303,6 +304,8 @@
     } catch (e2) { ok = false; }
     submit.disabled = false;
     if (!ok) { err.textContent = 'Не получилось отправить. Попробуйте ещё раз'; err.hidden = false; return; }
+
+    if (window.sfx) window.sfx('bloom');
 
     const pad = anchor;
     const msg = { text, name: data.name, color, slot: +pad.dataset.free, sent: Date.now() };

@@ -263,6 +263,7 @@
     setFrog('look-left', !toLeft);
     await wait(200);
     setFrog('mouth-open', !toLeft);
+    if (who === 'visitor' && window.sfx) window.sfx('tongue'); // сама лягушка ловит молча
     await tween(120, (p) => 1 - Math.pow(1 - p, 3), (t) => drawTongue(t, prey));
     c.mode = 'gone';
     c.el.classList.add('is-gone');
@@ -270,6 +271,7 @@
     await tween(120, (p) => p * p * p, (t) => drawTongue(1 - t, prey));
     drawTongue(0, prey);
     setFrog('gulp');
+    if (who === 'visitor' && window.sfx) window.sfx('gulp');
     await wait(300);
     setFrog('idle');
     respawn(c);
@@ -351,6 +353,7 @@
       let i = 0;
       (function step() {
         reveal(ph, i);
+        if (i % 3 === 1 && window.sfx) window.sfx('blip'); // «бип» примерно на каждую букву
         if (i < ph.edges.length) { i++; setTimeout(step, 40); return; }
         speech.classList.add('is-idle');
         speaking = false;

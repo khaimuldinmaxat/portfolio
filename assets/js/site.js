@@ -122,7 +122,7 @@
   }
 
   // Звук внизу меню: включить / выключить. По умолчанию выключен, выбор запоминается.
-  // Самих звуков пока нет — другие скрипты слушают событие soundchange и читают html[data-sound].
+  // Звуки — assets/js/sound.js (window.sfx); он слушает событие soundchange и читает html[data-sound].
   const root = document.documentElement;
   let soundOn = false;
   try { soundOn = localStorage.getItem('sound') === 'on'; } catch (e) {}
