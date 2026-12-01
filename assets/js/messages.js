@@ -109,7 +109,7 @@
     b.innerHTML = '<span class="lily__ripple rip rip--loop">' + [1, 2, 3].map((i) => '<img src="' + DIR + 'lily-ripple-' + i + '.png?v=2" alt="">').join('') + '</span><img class="lily__body" alt="" width="93" height="51">';
     b.querySelector('.lily__body').src = lilySrc(type, 'open', msg.color);
     // Повторный клик по тому же цветку закрывает письмо
-    b.addEventListener('click', (e) => { e.stopPropagation(); if (!card.hidden && noteLily === b) closeAll(); else { if (window.sfx) window.sfx('plop'); openNote(b, msg, own); } });
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (!card.hidden && noteLily === b) closeAll(); else { if (window.sfx) { window.sfx('plop'); window.sfx('paperIn'); } openNote(b, msg, own); } });
     stage.insertBefore(glow, stage.querySelector('.firefly'));
     stage.insertBefore(b, stage.querySelector('.firefly'));
     return b;
@@ -155,7 +155,9 @@
     void el.offsetWidth;
     el.classList.add('is-open');
   }
-  function closeAll() {
+  // quiet — закрыть молча (перед открытием другого листка и после отправки, там свой звук)
+  function closeAll(quiet) {
+    if (!quiet && (!form.hidden || !card.hidden) && window.sfx) window.sfx('paperOut'); // листок убирается
     form.hidden = true;
     card.hidden = true;
     noteLily = null;
@@ -163,7 +165,7 @@
   }
   const DATE = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
   function openNote(lily, msg, own) {
-    closeAll();
+    closeAll(true);
     noteLily = lily;
     const [L, M, S] = PAPER[msg.color];
     card.style.setProperty('--paper', L);
@@ -252,7 +254,7 @@
   ta.addEventListener('input', fitText);
 
   function openForm(pad) {
-    closeAll();
+    closeAll(true);
     anchor = pad;
     pad.classList.add('is-awake');
     setColor(COLORS[ci]); // бумага того цвета, что была в руке
@@ -273,7 +275,7 @@
     pad.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!form.hidden && anchor === pad) { closeAll(); return; }
-      if (window.sfx) window.sfx('plop');
+      if (window.sfx) { window.sfx('plop'); window.sfx('paperIn'); } // вылетает листок
       cursor.style.display = 'none'; openForm(pad);
     });
   });
@@ -318,7 +320,7 @@
     form.reset();
     fitName();
     fitText();
-    closeAll();
+    closeAll(true);
     plant(pad, msg);
   });
 
