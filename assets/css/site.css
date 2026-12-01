@@ -506,10 +506,13 @@ video.case-img { display: block; height: auto; aspect-ratio: 672 / 420; backgrou
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1344 840' preserveAspectRatio='none'%3E%3Crect x='96' y='40' width='352' height='762' rx='44'/%3E%3Crect x='496' y='40' width='352' height='762' rx='44'/%3E%3Crect x='896' y='40' width='352' height='762' rx='44'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1344 840' preserveAspectRatio='none'%3E%3Crect x='96' y='40' width='352' height='762' rx='44'/%3E%3Crect x='496' y='40' width='352' height='762' rx='44'/%3E%3Crect x='896' y='40' width='352' height='762' rx='44'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 .waves__video.is-ready { opacity: 1; }
 
-/* Почта в меню: адрес с переносом по «@» и значок «копировать»; после копирования — галочка */
-.nav-mail { display: block; }
-.nav-mail__ico { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; }
-.nav-mail__ico svg { width: 16px; height: 16px; display: block; }
-.nav-mail__done { display: none !important; }
-.nav-mail.is-copied .nav-mail__copy { display: none !important; }
-.nav-mail.is-copied .nav-mail__done { display: block !important; color: var(--text); }
+/* Контакты в меню: значок справа, в колонке стрелок «Кейсов» и «Контактов».
+   Почта — «копировать» (после нажатия галочка), Telegram и LinkedIn — «открыть в новом окне» */
+.nav-ico { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nav-ico__i { flex: none; width: 16px; height: 16px; color: var(--text-2); transition: color 150ms ease; }
+.nav-ico__i svg { display: block; width: 16px; height: 16px; }
+.nav-ico:hover .nav-ico__i, .nav-ico:focus-visible .nav-ico__i { color: var(--text); }
+.nav-ico__done { display: none !important; }
+.nav-ico.is-copied .nav-ico__copy { display: none !important; }
+.nav-ico.is-copied .nav-ico__done { display: block !important; }
+.nav-ico.is-copied .nav-ico__i { color: var(--text); }
