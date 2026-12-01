@@ -109,7 +109,7 @@
     b.innerHTML = '<span class="lily__ripple rip rip--loop">' + [1, 2, 3].map((i) => '<img src="' + DIR + 'lily-ripple-' + i + '.png?v=2" alt="">').join('') + '</span><img class="lily__body" alt="" width="93" height="51">';
     b.querySelector('.lily__body').src = lilySrc(type, 'open', msg.color);
     // Повторный клик по тому же цветку закрывает письмо
-    b.addEventListener('click', (e) => { e.stopPropagation(); if (!card.hidden && noteLily === b) closeAll(); else { if (window.sfx) { window.sfx('plop'); window.sfx('paperIn'); } openNote(b, msg, own); } });
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (!card.hidden && noteLily === b) closeAll(); else { if (window.sfx) window.sfx('paperIn'); openNote(b, msg, own); } });
     stage.insertBefore(glow, stage.querySelector('.firefly'));
     stage.insertBefore(b, stage.querySelector('.firefly'));
     return b;
@@ -266,7 +266,13 @@
   }
   frees.forEach((pad) => {
     const wake = (on) => { if (anchor !== pad) pad.classList.toggle('is-awake', on); };
-    pad.addEventListener('pointerenter', (e) => { wake(true); if (e.pointerType === 'mouse') cursor.style.display = 'block'; });
+    // Наведение мышью: над кувшинкой появляется листок — шелест бумаги
+    pad.addEventListener('pointerenter', (e) => {
+      wake(true);
+      if (e.pointerType !== 'mouse') return;
+      cursor.style.display = 'block';
+      if (window.sfx && !(anchor === pad && !form.hidden)) window.sfx('paperIn');
+    });
     pad.addEventListener('pointerleave', () => { wake(false); cursor.style.display = 'none'; });
     pad.addEventListener('pointermove', (e) => { cursor.style.transform = 'translate(' + (e.clientX - 4) + 'px,' + (e.clientY - 16) + 'px)'; });
     pad.addEventListener('focus', () => wake(true));
@@ -275,7 +281,8 @@
     pad.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!form.hidden && anchor === pad) { closeAll(); return; }
-      if (window.sfx) { window.sfx('plop'); window.sfx('paperIn'); } // вылетает листок
+      // Мышью шелест уже прозвучал при наведении — на клик только «плюх». На телефоне наведения нет: листок появляется по касанию
+      if (window.sfx) window.sfx(e.pointerType === 'mouse' || (!e.pointerType && matchMedia('(hover: hover)').matches) ? 'plop' : 'paperIn');
       cursor.style.display = 'none'; openForm(pad);
     });
   });
