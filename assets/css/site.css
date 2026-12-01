@@ -97,10 +97,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sidebar__logo { color: var(--text); justify-content: flex-start; }
 .sidebar__menu { display: flex; flex-direction: column; gap: 16px; }
 /* Иконки настроек — Pixelarticons (MIT, © Gerrit Halfmann): сетка 24, линии 2 px, показываем 24 px */
-.sidebar__tools { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+.sidebar__tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 7px 0; }
 /* Настройки — две кнопки-иконки без подписей (решение Максата 01.12); названия есть в aria-label */
 .sidebar__tools-label { display: none; }
-.tool { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--subtle); color: var(--text); transition: background-color 150ms ease; }
+.tool { position: relative; display: grid; place-items: center; width: auto; height: 40px; background: var(--subtle); color: var(--text); transition: background-color 150ms ease; }
 .tool:hover, .tool:focus-visible { background: var(--border); }
 .tool__txt { display: none; }
 .tool__ico { width: 24px; height: 24px; shape-rendering: crispEdges; } /* пиксельные иконки на сетке 24 — только 1:1, иначе мылятся */
