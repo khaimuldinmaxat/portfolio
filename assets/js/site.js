@@ -180,28 +180,32 @@
   vids.forEach((v) => io.observe(v));
 })();
 
-// Видео-обложки кейсов: грузим и играем только то, что видно в текущей теме и на экране
+// Видео-обложки кейсов: грузим и играем только то, что видно в текущей теме и на экране.
+// Видимость считаем по положению на экране при каждой проверке: так видео стартует и в фоновой вкладке, и после «Назад».
 (() => {
   const vids = [...document.querySelectorAll('video.case-video')];
   if (!vids.length) return;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const onScreen = new Set();
+  const near = (v) => {
+    if (v.offsetParent === null) return false;
+    const r = v.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+    return r.bottom > -200 && r.top < h + 200;
+  };
   const sync = () => vids.forEach((v) => {
-    const shown = v.offsetParent !== null;
-    if (shown && onScreen.has(v) && !still.matches) {
-      if (!v.src) { v.src = v.dataset.src; v.load(); }
-      const p = v.play(); if (p) p.catch(() => {});
+    if (!document.hidden && !still.matches && near(v)) {
+      if (!v.getAttribute('src')) { v.src = v.dataset.src; v.load(); }
+      if (v.paused) { const p = v.play(); if (p) p.catch(() => {}); }
     } else if (!v.paused) v.pause();
   });
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target)));
-      sync();
-    }, { rootMargin: '200px 0px' });
+    const io = new IntersectionObserver(sync, { rootMargin: '200px 0px' });
     vids.forEach((v) => io.observe(v));
-  } else vids.forEach((v) => onScreen.add(v));
+  }
+  let raf = 0;
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); }, { passive: true });
+  ['resize', 'load', 'pageshow', 'focus'].forEach((e) => window.addEventListener(e, sync));
+  document.addEventListener('visibilitychange', sync);
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) vids.forEach((v) => v.pause()); else sync(); });
   sync();
 })();
 
