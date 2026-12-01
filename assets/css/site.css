@@ -122,11 +122,12 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
 .nav-item:hover, .nav-item[aria-current="page"], .sidebar__logo { color: var(--text); }
 /* «Обо мне» — пункт до появления страницы: не нажимается и не темнеет при наведении */
 .nav-item--soon, .nav-item--soon:hover { color: var(--text-2); cursor: default; }
-/* Метка «скоро» у «Обо мне»: пиксельный GNF, 20.48px = 2 px на пиксель шрифта.
+/* Метка «скоро» у «Обо мне»: пиксельный GNF, 15.36px = 1,5 px на пиксель шрифта (на ретине ровно 3), стоит на одной базовой линии с текстом пункта.
    Раз в 4 с буквы по очереди подпрыгивают на пиксель шрифта — волна слева направо */
-.soon-tag { display: flex; font-family: "GNF", "Inter", system-ui, sans-serif; font-size: 20.48px; line-height: 1; color: var(--accent); user-select: none; }
+.soon-tag { display: flex; font-family: "GNF", "Inter", system-ui, sans-serif; font-size: 15.36px; line-height: 1; color: var(--accent); user-select: none; }
+.nav-item--soon { align-items: baseline; }
 .soon-tag i { font-style: normal; animation: soon-hop 4s steps(1) infinite; animation-delay: calc(1.2s + var(--i) * .08s); }
-@keyframes soon-hop { 0% { transform: none; } 2% { transform: translateY(-2px); } 5%, 100% { transform: none; } }
+@keyframes soon-hop { 0% { transform: none; } 2% { transform: translateY(-1.5px); } 5%, 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .soon-tag i { animation: none; } }
 .nav-item--sub { padding: 4px 0; }
 .nav-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
