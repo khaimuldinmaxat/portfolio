@@ -17,8 +17,12 @@
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
-  // Браузер разрешает звук только после действия человека — будим контекст на первом касании
-  ['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, () => { if (root.dataset.sound === 'on') audio(); }, { passive: true }));
+  // Браузер разрешает звук только после действия человека. Пробуем запустить сразу при загрузке:
+  // Chrome это разрешает, если человек уже нажимал что-то на сайте (например, пришёл с кейса по ссылке).
+  // Если не вышло — звук включится с первого касания, клика или нажатия клавиши, даже посреди печати реплики.
+  let pref = null; try { pref = localStorage.getItem('sound'); } catch (e) {}
+  if (pref !== 'off') audio();
+  ['pointerdown', 'touchend', 'keydown'].forEach((e) => window.addEventListener(e, () => { if (root.dataset.sound === 'on') audio(); }, { passive: true }));
 
   // Один тон: форма волны, частота от→до, длительность, громкость
   function tone(t0, { type = 'square', f = 440, f2 = f, dur = 0.08, vol = 1, attack = 0.004 }) {
