@@ -168,20 +168,19 @@
   });
 })();
 
-// «Почта» в меню копирует адрес, а не открывает почтовую программу (у многих она не настроена).
-// На пару секунд пункт показывает «Адрес скопирован». Без буфера обмена — обычная ссылка mailto.
+// Почта в меню: нажатие копирует адрес, значок на пару секунд становится галочкой.
+// Без буфера обмена — обычная ссылка mailto.
 (() => {
   document.querySelectorAll('.js-copy-label').forEach((a) => {
-    const label = a.textContent;
     let timer;
     a.addEventListener('click', async (e) => {
       if (!navigator.clipboard) return;
       e.preventDefault();
       try {
         await navigator.clipboard.writeText(a.dataset.copy);
-        a.textContent = 'Адрес скопирован';
+        a.classList.add('is-copied');
         clearTimeout(timer);
-        timer = setTimeout(() => { a.textContent = label; }, 1800);
+        timer = setTimeout(() => a.classList.remove('is-copied'), 1800);
       } catch (err) { window.location.href = a.href; }
     });
   });

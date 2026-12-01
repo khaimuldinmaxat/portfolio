@@ -336,7 +336,11 @@
     cursor.style.top = 1.5 + (second ? LINE : 0) + 'px';
   }
 
-  function say(key, done) {
+  // Разговор помнится, пока открыта вкладка: после возврата из кейса персонаж не здоровается заново
+  const SK = 'maxat-speech';
+  function remember(base) { try { sessionStorage.setItem(SK, JSON.stringify({ caught: caughtOnce, last: base })); } catch (e) {} }
+  function say(key, done, instant) {
+    remember(key);
     // на узком экране справа от головы мало места: длинная реплика идёт в две строки
     if (narrowMq.matches && PHRASES[key + '-2']) key += '-2';
     const ph = PHRASES[key];
@@ -348,6 +352,14 @@
       speech.style.left = ph.svg.dataset.left + 'px';
       speech.style.top = (ph.split ? BASE_TOP - LINE / 2 : BASE_TOP) + 'px'; // две строки — по центру на уровне глаз
       clip.style.height = ph.h + 'px';
+      if (instant) { // показать сразу целиком, без печати и «бипов»
+        reveal(ph, ph.edges.length);
+        speech.classList.remove('is-hidden');
+        speech.classList.add('is-idle');
+        speaking = false;
+        if (done) done();
+        return;
+      }
       reveal(ph, 0);
       speech.classList.remove('is-hidden', 'is-idle');
       let i = 0;
@@ -392,7 +404,20 @@
   // Приветствие и подсказка выходят сразу вдвоём, чтобы подсказку заметили до того, как пролистают шапку
   function hint() { say(isNight() ? 'intro-night' : 'intro-day'); }
   speech.classList.add('is-hidden');
-  setTimeout(hint, 700);
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(SK)); } catch (e) {}
+  if (saved && saved.caught) {
+    // уже ловил — сразу последняя реплика, до которой дошёл разговор, дальше по порядку
+    caughtOnce = true; praised = true;
+    const order = ['metko', 'frog', 'sleepless', 'bottom'];
+    const start = order.includes(saved.last) && fits(saved.last) ? saved.last : 'bottom';
+    const rest = order.slice(order.indexOf(start) + 1).filter(fits);
+    say(start, rest.length ? () => { speechQueue = rest; loopTimer = setTimeout(playQueue, HOLD); } : null, true);
+  } else if (saved) {
+    say(isNight() ? 'intro-night' : 'intro-day', null, true); // уже здоровались — без повторной печати
+  } else {
+    setTimeout(hint, 700);
+  }
   // Смена дня и ночи: если висит реплика другого времени суток — сразу заменить подходящей
   function retheme() {
     const w = current && PHRASES[current].when;
