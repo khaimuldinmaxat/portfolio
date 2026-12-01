@@ -502,8 +502,8 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Кейс SPOTS: линии и цифры #FF8A3D; фон обложки и плашки с вопросом #FFB373, ночью терракота #62301A (как фон видео обложки) */
-.case--spots { --spots: #ffb373; --accent: #ff8a3d; }
+/* Кейс SPOTS: линии и цифры #FF9A52; фон обложки и плашки с вопросом #FFB373, ночью терракота #62301A (как фон видео обложки) */
+.case--spots { --spots: #ffb373; --accent: #ff9a52; }
 html[data-theme="dark"] .case--spots { --spots: #62301a; }
 .case--spots .callout, .case--spots .quote { border-left-color: var(--accent); }
 
