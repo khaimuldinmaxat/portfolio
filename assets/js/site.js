@@ -121,11 +121,12 @@
     }
   }
 
-  // Звук внизу меню: включить / выключить. По умолчанию выключен, выбор запоминается.
+  // Звук внизу меню: включить / выключить. По умолчанию включён (решение Максата 01.12), выбор запоминается.
+  // Браузер всё равно молчит до первого клика или касания на странице — это его правило, обойти нельзя.
   // Звуки — assets/js/sound.js (window.sfx); он слушает событие soundchange и читает html[data-sound].
   const root = document.documentElement;
-  let soundOn = false;
-  try { soundOn = localStorage.getItem('sound') === 'on'; } catch (e) {}
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('sound') !== 'off'; } catch (e) {}
   root.dataset.sound = soundOn ? 'on' : 'off';
   document.querySelectorAll('.js-sound').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(soundOn));
@@ -163,6 +164,25 @@
       } catch (e) {
         window.location.href = 'mailto:' + btn.dataset.copy;
       }
+    });
+  });
+})();
+
+// «Почта» в меню копирует адрес, а не открывает почтовую программу (у многих она не настроена).
+// На пару секунд пункт показывает «Адрес скопирован». Без буфера обмена — обычная ссылка mailto.
+(() => {
+  document.querySelectorAll('.js-copy-label').forEach((a) => {
+    const label = a.textContent;
+    let timer;
+    a.addEventListener('click', async (e) => {
+      if (!navigator.clipboard) return;
+      e.preventDefault();
+      try {
+        await navigator.clipboard.writeText(a.dataset.copy);
+        a.textContent = 'Адрес скопирован';
+        clearTimeout(timer);
+        timer = setTimeout(() => { a.textContent = label; }, 1800);
+      } catch (err) { window.location.href = a.href; }
     });
   });
 })();
