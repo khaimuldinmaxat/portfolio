@@ -521,8 +521,10 @@ video.case-img { display: block; height: auto; aspect-ratio: 672 / 420; backgrou
 .side-plants { display: none; }
 @media (min-width: 1240px) {
   .side-plants { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-  /* Слева — от левого края колонки наружу, справа — от правого */
-  .side-plant--l { right: calc(50% + var(--col) / 2 + 28px + var(--o, 0px)); }
-  .side-plant--r { left: calc(50% + var(--col) / 2 + 28px + var(--o, 0px)); }
+  /* Отступ растения от края колонки (--g) взят из макета Figma; на узких экранах поджимается, чтобы растение не вылезало за поле */
+  .side-plant { --w: 39px; }
+  .side-plant--flower { --w: 93px; }
+  .side-plant--l { right: calc(50% + var(--col) / 2 + min(var(--g, 60px), 50% - var(--col) / 2 - var(--w) - 8px)); }
+  .side-plant--r { left: calc(50% + var(--col) / 2 + min(var(--g, 60px), 50% - var(--col) / 2 - var(--w) - 8px)); }
 }
 html[data-theme="dark"] .side-plant { opacity: .6; }
