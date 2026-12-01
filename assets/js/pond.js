@@ -306,7 +306,7 @@
   });
   const narrowMq = window.matchMedia('(max-width: 720px)');
   const HOLD = 8000;
-  let speaking = false, loopTimer = 0, current = null, speechQueue = [];
+  let speaking = false, loopTimer = 0, current = null, speechQueue = [], themePending = false;
 
   // Открыть первые i символов реплики и поставить курсор за последним
   function reveal(ph, i) {
@@ -347,6 +347,8 @@
         if (i < ph.edges.length) { i++; setTimeout(step, 40); return; }
         speech.classList.add('is-idle');
         speaking = false;
+        // тему переключили, пока реплика печаталась — заменить её подходящей (иначе ночью висит «стрекоза»)
+        if (themePending) { themePending = false; if (!fits(key)) { retheme(); return; } }
         if (done) done();
       })();
     };
@@ -382,14 +384,16 @@
   speech.classList.add('is-hidden');
   setTimeout(hint, 700);
   // Смена дня и ночи: если висит реплика другого времени суток — сразу заменить подходящей
-  document.addEventListener('themechange', () => {
+  function retheme() {
     const w = current && PHRASES[current].when;
-    if ((w !== 'day' && w !== 'night') || (w === 'night') === isNight() || speaking) return;
+    if ((w !== 'day' && w !== 'night') || (w === 'night') === isNight()) return;
+    if (speaking) { themePending = true; return; }
     if (!caughtOnce) { hint(); return; }
     clearTimeout(loopTimer);
     speechQueue = speechQueue.filter(fits);
     if (speechQueue.length) playQueue(); else say('bottom');
-  });
+  }
+  document.addEventListener('themechange', retheme);
 
   // ---------- Смена дня и ночи из меню ----------
   document.addEventListener('themechange', () => {
