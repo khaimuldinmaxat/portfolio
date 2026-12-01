@@ -405,7 +405,10 @@
   function hint() { say(isNight() ? 'intro-night' : 'intro-day'); }
   speech.classList.add('is-hidden');
   let saved = null;
-  try { saved = JSON.parse(sessionStorage.getItem(SK)); } catch (e) {}
+  // При перезагрузке страницы разговор начинается заново; помним его только при переходах между страницами
+  let reload = false;
+  try { const nav = performance.getEntriesByType('navigation')[0]; reload = nav ? nav.type === 'reload' : performance.navigation.type === 1; } catch (e) {}
+  try { saved = reload ? null : JSON.parse(sessionStorage.getItem(SK)); } catch (e) {}
   if (saved && saved.caught) {
     // уже ловил — сразу последняя реплика, до которой дошёл разговор, дальше по порядку
     caughtOnce = true; praised = true;
