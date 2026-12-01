@@ -185,6 +185,7 @@
 (() => {
   const vids = [...document.querySelectorAll('video.case-video')];
   if (!vids.length) return;
+  vids.forEach((v) => v.addEventListener('playing', () => v.classList.add('is-ready'), { once: true }));
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const near = (v) => {
     if (v.offsetParent === null) return false;
