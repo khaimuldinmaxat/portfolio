@@ -91,6 +91,13 @@
   // ---------- Летающие: днём стрекозы, ночью светлячки ----------
   // Зона полёта в шапке — овал над водой и головой (слой «Flight zone»: 331,0 · 530×110, нижний край у лягушки).
   const HEAD_ZONE = { oval: true, cx: 596, cy: 55, rx: 265, ry: 55 };
+  // На телефоне над сценой добавлено 60 px макета (шапка выше, сцена опущена) — зона полёта тянется вверх,
+  // нижний край прежний, у лягушки. Существа там крупнее и с большой площадью нажатия (site.css).
+  const narrowFly = window.matchMedia('(max-width: 720px)');
+  const SKY = 60;
+  function zoneFit() { HEAD_ZONE.cy = narrowFly.matches ? 55 - SKY / 2 : 55; HEAD_ZONE.ry = narrowFly.matches ? 55 + SKY / 2 : 55; }
+  zoneFit();
+  if (narrowFly.addEventListener) narrowFly.addEventListener('change', zoneFit);
   const POND_ZONE = { oval: false, x0: 20, y0: 10, x1: 1160, y1: 150 };
   function pointIn(zone, w, h, k) {
     if (zone.oval) {
@@ -135,7 +142,7 @@
       if (z.oval) {
         const fromLeft = Math.random() < 0.5;
         c.x = fromLeft ? z.cx - z.rx - 30 : z.cx + z.rx + 12;
-        c.y = rnd(10, 80);
+        c.y = rnd(narrowFly.matches ? 10 - SKY : 10, 80);
       } else {
         c.x = Math.random() < 0.5 ? -30 : 1200;
         c.y = rnd(z.y0, z.y1 - c.h);

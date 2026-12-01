@@ -453,7 +453,16 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 }
 @media (max-width: 720px) {
   body { font-size: 16px; line-height: 24px; }
-  .scene { aspect-ratio: auto; height: 187px; }
+  /* Шапка на телефоне выше на 33 px (60 px макета при масштабе 0,55): сцена опущена, над головой место для полёта.
+     data-hm="400" держит масштаб 220/400 = 0,55, как раньше при 187 px */
+  .scene { aspect-ratio: auto; height: 220px; }
+  .scene .stage { top: 33px; }
+  /* Стрекозы и светлячки вдвое крупнее (пиксели остаются ровными), площадь нажатия ~48×48 px экрана (88 px макета) */
+  .scene .fly img { transform: scale(2); }
+  .scene .fly.is-right img { transform: scale(-2, 2); }
+  .scene .firefly img { transform: scale(2); }
+  .scene .fly::before { inset: -40px -35px; }
+  .scene .firefly::before { inset: -37px; }
   /* Реплика: сцена уменьшена до ~0,55, поэтому саму реплику увеличиваем в 1,5 раза — читается и не залезает на голову */
   .speech { transform: scale(var(--k, 1.5)); transform-origin: 0 0; }
   /* Пруд на узком экране виден лишь по центру, поэтому кувшинки складываются в два ряда (messages.js) */
