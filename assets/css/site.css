@@ -459,6 +459,7 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   /* Пруд на узком экране виден лишь по центру, поэтому кувшинки складываются в два ряда (messages.js) */
   .pond__scene { aspect-ratio: auto; height: 220px; }
   .pond__scene .stage { height: 360px; }
+  .pond { padding-bottom: 0; } /* на телефоне под прудом и так отступ до футера — нижнее поле пруда убрано (01.12) */
   .case { padding-top: 40px; }
   .quotes__row { flex-direction: column; }
   .stats { flex-wrap: wrap; row-gap: 24px; }
