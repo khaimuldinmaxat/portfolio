@@ -188,7 +188,7 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
 @keyframes fr2b { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
 
 /* ---------- Главная: шапка-пруд ---------- */
-.scene { position: relative; width: 100%; aspect-ratio: 1200 / 340; overflow: hidden; }
+.scene { position: relative; width: 100%; aspect-ratio: 1200 / 376; overflow: hidden; } /* 340 сцены + 36 неба (data-sky) */
 .hero { width: 210px; height: 225px; }
 .hero__head { width: 210px; height: 225px; }
 .hero__ripple { left: 0; top: 192px; width: 210px; height: 33px; }

@@ -13,7 +13,11 @@
       // На узком экране пруд складывается в два ряда: у сцены своя высота (data-hm)
       const narrow = st.dataset.hm && window.matchMedia('(max-width: 720px)').matches;
       const W = +st.dataset.w, H = +(narrow ? st.dataset.hm : st.dataset.h);
-      const s = box.clientHeight / H;
+      // Небо над сценой на компьютере (data-sky, px макета): шапка выше, сцена опущена — стрекозам есть где летать.
+      // На телефоне своё небо в site.css (top: 33px), поэтому там 0 и инлайн-top снимаем.
+      const sky = narrow ? 0 : +(st.dataset.sky || 0);
+      const s = box.clientHeight / (H + sky);
+      if (st.dataset.sky) st.style.top = sky ? sky * s + 'px' : '';
       st.style.setProperty('--s', s);
       const x = (box.clientWidth - W * s) / 2;
       st.style.setProperty('--x', x + 'px');
@@ -94,8 +98,9 @@
   // На телефоне над сценой добавлено 60 px макета (шапка выше, сцена опущена) — зона полёта тянется вверх,
   // нижний край прежний, у лягушки. Существа там крупнее и с большой площадью нажатия (site.css).
   const narrowFly = window.matchMedia('(max-width: 720px)');
-  const SKY = 60;
-  function zoneFit() { HEAD_ZONE.cy = narrowFly.matches ? 55 - SKY / 2 : 55; HEAD_ZONE.ry = narrowFly.matches ? 55 + SKY / 2 : 55; }
+  // На компьютере сверху 36 px неба (data-sky у сцены), на телефоне 60 px
+  let SKY = 36;
+  function zoneFit() { SKY = narrowFly.matches ? 60 : 36; HEAD_ZONE.cy = 55 - SKY / 2; HEAD_ZONE.ry = 55 + SKY / 2; }
   zoneFit();
   if (narrowFly.addEventListener) narrowFly.addEventListener('change', zoneFit);
   const POND_ZONE = { oval: false, x0: 20, y0: 10, x1: 1160, y1: 150 };
@@ -142,7 +147,7 @@
       if (z.oval) {
         const fromLeft = Math.random() < 0.5;
         c.x = fromLeft ? z.cx - z.rx - 30 : z.cx + z.rx + 12;
-        c.y = rnd(narrowFly.matches ? 10 - SKY : 10, 80);
+        c.y = rnd(10 - SKY, 80);
       } else {
         c.x = Math.random() < 0.5 ? -30 : 1200;
         c.y = rnd(z.y0, z.y1 - c.h);
