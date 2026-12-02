@@ -278,6 +278,10 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 .shot--c { grid-column: span 7; }
 .shot--d { grid-column: span 5; }
 .shot--c .shot__media, .shot--d .shot__media { height: 260px; }
+/* широкий шот на всю строку: высота по пропорциям десктопного экрана */
+.shot--wide { grid-column: 1 / -1; }
+.shot--wide .shot__media { height: auto; aspect-ratio: 1440 / 944; }
+.shot--wide .shot__media video { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; background: #e9ece7; }
 @media (max-width: 720px) {
   .shots { grid-template-columns: 1fr; }
   .shot--a, .shot--b, .shot--c, .shot--d { grid-column: auto; }
