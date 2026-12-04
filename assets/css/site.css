@@ -412,6 +412,7 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 .quote { flex: 1 1 0; background: var(--subtle); border-left: 3px solid var(--spots); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
 .quote b { font-weight: 500; }
 .quote p:last-child { color: var(--text-2); }
+.case ul.case-list { list-style: disc; padding-left: 21px; }
 .stats { display: flex; gap: 16px; }
 .stat { flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; }
 .stat b { font-size: 64px; line-height: 64px; font-weight: 500; letter-spacing: -0.03em; color: var(--text); }
