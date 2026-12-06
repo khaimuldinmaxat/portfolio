@@ -432,8 +432,8 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   }
   .sidebar__top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0; }
   .sidebar__menu, .sidebar__tools { display: none; }
-  .menu-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; color: var(--text-2); transition: color 150ms ease; }
-  .menu-btn:hover, .menu-btn:focus-visible, .menu-btn[aria-expanded="true"] { color: var(--text); }
+  /* Кнопка меню белая, как «Закрыть»; бургер из квадратиков 2×2 — той же пиксельной сборки, что крестик */
+  .menu-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; color: var(--text); }
   .menu-btn__ico { width: 16px; height: 16px; flex: none; }
   .menu-btn[aria-expanded="true"] .menu-btn__ico--open, .menu-btn[aria-expanded="false"] .menu-btn__ico--close { display: none; }
   .sidebar.is-open {
