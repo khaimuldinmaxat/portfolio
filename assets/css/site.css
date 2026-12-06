@@ -441,6 +441,9 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   .menu-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; color: var(--text); }
   .menu-btn__ico { width: 16px; height: 16px; flex: none; }
   .menu-btn[aria-expanded="true"] .menu-btn__ico--open, .menu-btn[aria-expanded="false"] .menu-btn__ico--close { display: none; }
+  /* С JS иконка одна (кадры рисует site.js), крестик-запаска не нужен */
+  .menu-btn.js-ico .menu-btn__ico--open { display: block; }
+  .menu-btn.js-ico .menu-btn__ico--close { display: none; }
   .sidebar.is-open {
     position: fixed;
     inset: 0;

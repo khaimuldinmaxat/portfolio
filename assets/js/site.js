@@ -236,12 +236,68 @@
   const bar = document.querySelector('.sidebar');
   if (!btn || !bar) return;
   const wide = window.matchMedia('(min-width: 1024px)');
-  function set(open) {
-    bar.classList.toggle('is-open', open);
-    btn.setAttribute('aria-expanded', String(open));
-    btn.querySelector('.menu-btn__label').textContent = open ? 'Закрыть' : 'Меню';
-    document.documentElement.classList.toggle('is-menu', open);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const label = btn.querySelector('.menu-btn__label');
+  // Иконка — один svg, кадры меняются как у стрелок разделов: сетка 4×3 сжимается
+  // в точку и вырастает в крестик (и обратно). Пиксели 2×2, как у крестика.
+  const PX = (pts) => pts.map(([x, y]) => 'M' + x + ' ' + y + 'h2v2h-2z').join('');
+  const F = {
+    grid: PX([1, 5, 9, 13].flatMap((x) => [[x, 2], [x, 7], [x, 12]])),
+    gridMid: PX([[5, 5], [9, 5], [5, 9], [9, 9]]),
+    dot: PX([[7, 7]]),
+    xMid: PX([[5, 5], [9, 5], [7, 7], [5, 9], [9, 9]]),
+    x9: PX([[3, 3], [5, 5], [7, 7], [9, 9], [11, 11], [11, 3], [9, 5], [5, 9], [3, 11]]),
+    x: PX([[1, 1], [3, 3], [5, 5], [7, 7], [9, 9], [11, 11], [13, 13], [13, 1], [11, 3], [9, 5], [5, 9], [3, 11], [1, 13]]),
+  };
+  const ico = btn.querySelector('.menu-btn__ico--open');
+  const icoPath = ico.querySelector('path');
+  btn.classList.add('js-ico');
+  let timers = [];
+  function drawIco(open, animate) {
+    timers.forEach(clearTimeout); timers = [];
+    const seq = open ? ['gridMid', 'dot', 'xMid', 'x9', 'x'] : ['x9', 'xMid', 'dot', 'gridMid', 'grid'];
+    if (!animate) { icoPath.setAttribute('d', F[seq[seq.length - 1]]); return; }
+    seq.forEach((k, i) => timers.push(setTimeout(() => icoPath.setAttribute('d', F[k]), i * 35)));
   }
+  let anim = null, labelAnim = null;
+  function set(open) {
+    if (bar.classList.contains('is-open') === open && !anim) return;
+    const animate = !reduce.matches && !wide.matches;
+    btn.setAttribute('aria-expanded', String(open));
+    drawIco(open, animate);
+    // Подпись гаснет, меняется и проявляется
+    if (labelAnim) labelAnim.cancel();
+    if (animate) {
+      labelAnim = label.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, easing: 'ease-in' });
+      labelAnim.onfinish = () => {
+        label.textContent = open ? 'Закрыть' : 'Меню';
+        labelAnim = label.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: 'ease-out' });
+      };
+    } else label.textContent = open ? 'Закрыть' : 'Меню';
+    // Панель вырастает вниз из строки и гаснет обратно — как список раздела
+    if (anim) { anim.cancel(); anim = null; }
+    const barH = bar.querySelector('.sidebar__top').getBoundingClientRect().bottom;
+    const shut = 'inset(0 0 calc(100% - ' + Math.round(barH + 8) + 'px) 0)';
+    if (open) {
+      bar.classList.add('is-open');
+      document.documentElement.classList.add('is-menu');
+      if (!animate) return;
+      anim = bar.animate([{ clipPath: shut }, { clipPath: 'inset(0)' }], { duration: 240, easing: 'ease-out' });
+      bar.querySelectorAll('.sidebar__menu, .sidebar__tools').forEach((el) =>
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }));
+      anim.onfinish = () => { anim = null; };
+    } else {
+      let fades = [];
+      const done = () => { bar.classList.remove('is-open'); document.documentElement.classList.remove('is-menu'); fades.forEach((f) => f.cancel()); anim = null; };
+      if (!animate) { done(); return; }
+      anim = bar.animate([{ clipPath: 'inset(0)' }, { clipPath: shut }], { duration: 220, easing: 'ease-in' });
+      fades = [...bar.querySelectorAll('.sidebar__menu, .sidebar__tools')].map((el) =>
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }));
+      anim.onfinish = done;
+      anim.oncancel = () => fades.forEach((f) => f.cancel());
+    }
+  }
+  drawIco(false, false);
   btn.addEventListener('click', () => set(!bar.classList.contains('is-open')));
   bar.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
