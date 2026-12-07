@@ -311,7 +311,8 @@
   drawIco(false, false);
   btn.addEventListener('click', () => set(!bar.classList.contains('is-open')));
   bar.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href]');
+    // Почта в меню копирует адрес и остаётся на месте — меню при этом не закрываем
+    const a = e.target.closest('a[href]:not(.js-copy-label)');
     if (a && bar.classList.contains('is-open')) set(false);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });

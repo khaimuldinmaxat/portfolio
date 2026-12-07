@@ -162,7 +162,7 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
 .nowrap { white-space: nowrap; }
 .copy-done { display: none; }
 .js-copy.is-copied .copy-ico { display: none; }
-.js-copy.is-copied .copy-done { display: block; color: var(--text); }
+.js-copy.is-copied .copy-done { display: block; color: var(--accent); }
 .copy-hint { display: none; }
 .js-copy.is-copied .copy-text { display: none; }
 .js-copy.is-copied .copy-hint { display: inline; }
@@ -553,7 +553,7 @@ video.case-img { display: block; height: auto; aspect-ratio: 672 / 420; backgrou
 .nav-ico__done { display: none !important; }
 .nav-ico.is-copied .nav-ico__copy { display: none !important; }
 .nav-ico.is-copied .nav-ico__done { display: block !important; }
-.nav-ico.is-copied .nav-ico__i { color: var(--text); }
+.nav-ico.is-copied .nav-ico__i { color: var(--accent) !important; } /* галочка оранжевая, чтобы её было видно */
 
 /* ---------- Растения по бокам страницы (только на широких экранах) ---------- */
 .side-plants { display: none; }
