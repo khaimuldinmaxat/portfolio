@@ -313,7 +313,23 @@
   bar.addEventListener('click', (e) => {
     // Почта в меню копирует адрес и остаётся на месте — меню при этом не закрываем
     const a = e.target.closest('a[href]:not(.js-copy-label)');
-    if (a && bar.classList.contains('is-open')) set(false);
+    if (!a || !bar.classList.contains('is-open')) return;
+    // Раздел на этой же странице: сначала закрываем меню, потом едем к разделу.
+    // Открытое меню выпадает из потока страницы, и если ехать сразу, после закрытия
+    // всё сдвигается на высоту строки и заголовок раздела уходит под неё.
+    const url = new URL(a.href, location.href);
+    const target = url.pathname === location.pathname && url.hash && document.getElementById(url.hash.slice(1));
+    if (target) {
+      e.preventDefault();
+      set(false);
+      const go = () => {
+        target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+        history.replaceState(null, '', url.hash);
+      };
+      if (anim) anim.addEventListener('finish', go, { once: true }); else go();
+      return;
+    }
+    set(false);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });
   wide.addEventListener('change', (e) => { if (e.matches) set(false); });

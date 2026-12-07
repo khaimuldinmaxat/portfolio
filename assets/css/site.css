@@ -47,6 +47,9 @@ html[data-theme="dark"] .only-light, html:not([data-theme="dark"]) .only-dark { 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Переход к разделу из меню: заголовок не прячется под верхней строкой и не прилипает к краю */
+section[id] { scroll-margin-top: 40px; }
+@media (max-width: 1023px) { section[id] { scroll-margin-top: 88px; } } /* строка ~55 px + 32 px воздуха */
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
