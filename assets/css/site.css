@@ -156,8 +156,13 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
 .ilink { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; transition: color 150ms ease; }
 .ilink svg { width: 16px; height: 16px; flex: none; color: var(--text-2); }
 .ilink:hover, .ilink:hover svg { color: var(--accent); }
-.copy-hint { color: var(--text-2); font-weight: 400; opacity: 0; transition: opacity 150ms ease; }
-.copy-hint.is-on { opacity: 1; }
+.nowrap { white-space: nowrap; }
+.copy-done { display: none; }
+.js-copy.is-copied .copy-ico { display: none; }
+.js-copy.is-copied .copy-done { display: block; color: var(--text); }
+.copy-hint { display: none; }
+.js-copy.is-copied .copy-text { display: none; }
+.js-copy.is-copied .copy-hint { display: inline; }
 
 /* ---------- Пиксельный мир: общие правила ----------
    Спрайты нарисованы в пикселях 1:1 и растянуты ×3 (как в Figma), без сглаживания.

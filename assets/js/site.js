@@ -150,17 +150,17 @@
   });
 
   document.querySelectorAll('.js-copy').forEach((btn) => {
-    const hint = btn.parentElement.querySelector('.copy-hint');
+    // На 1,6 с адрес меняется на «Скопировано», значок — на галочку, как у почты в меню.
+    // Слово короче адреса, поэтому строки не переносятся и текст ниже не прыгает.
+    const hint = btn.querySelector('.copy-hint');
     let timer;
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
-        if (hint) {
-          hint.textContent = 'Скопировано';
-          hint.classList.add('is-on');
-          clearTimeout(timer);
-          timer = setTimeout(() => hint.classList.remove('is-on'), 1600);
-        }
+        if (hint) hint.textContent = 'Скопировано';
+        btn.classList.add('is-copied');
+        clearTimeout(timer);
+        timer = setTimeout(() => btn.classList.remove('is-copied'), 1600);
       } catch (e) {
         window.location.href = 'mailto:' + btn.dataset.copy;
       }
