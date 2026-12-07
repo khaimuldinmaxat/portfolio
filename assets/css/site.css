@@ -265,7 +265,6 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 /* ---------- Главная: блоки ---------- */
 .intro { display: flex; flex-direction: column; gap: 28px; }
 /* Стикер ростом чуть больше строчных букв: 30 px исходника показываем в 24 px */
-.sticker { display: inline-block; width: 24px; height: 24px; vertical-align: -5px; }
 .intro__line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
 .home-sections { display: flex; flex-direction: column; gap: 40px; margin-top: 40px; }
 .section-header { padding: 14px 0; font-weight: 500; }
