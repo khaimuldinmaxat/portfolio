@@ -101,7 +101,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Настройки — две кнопки-иконки без подписей (решение Максата 01.12); названия есть в aria-label */
 .sidebar__tools-label { display: none; }
 .tool { position: relative; display: grid; place-items: center; width: auto; height: 40px; background: var(--subtle); color: var(--text); transition: background-color 150ms ease; }
-.tool:hover, .tool:focus-visible { background: var(--border); }
+.tool:focus-visible { background: var(--border); }
+@media (hover: hover) { .tool:hover { background: var(--border); } }
 .tool__txt { display: none; }
 .tool__ico { width: 24px; height: 24px; shape-rendering: crispEdges; } /* пиксельные иконки на сетке 24 — только 1:1, иначе мылятся */
 .tool[aria-pressed="true"] .tool__ico--off, .tool[aria-pressed="false"] .tool__ico--on { display: none; }
@@ -119,9 +120,10 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
   text-align: left;
   transition: color 150ms ease;
 }
-.nav-item:hover, .nav-item[aria-current="page"], .sidebar__logo { color: var(--text); }
+.nav-item[aria-current="page"], .sidebar__logo { color: var(--text); }
+@media (hover: hover) { .nav-item:hover { color: var(--text); } }
 /* «Обо мне» — пункт до появления страницы: не нажимается и не темнеет при наведении */
-.nav-item--soon, .nav-item--soon:hover { color: var(--text-2); cursor: default; }
+.nav-item--soon, .nav-item--soon:hover { color: var(--text-2) !important; cursor: default; }
 /* Метка «скоро» у «Обо мне»: пиксельный GNF, 15.36px = 1,5 px на пиксель шрифта (на ретине ровно 3), по центру строки по высоте: без сдвига строчные GNF сидят на 1 px ниже центра строки.
    Раз в 4 с буквы по очереди подпрыгивают на пиксель шрифта — волна слева направо */
 .soon-tag { display: flex; font-family: "GNF", "Inter", system-ui, sans-serif; font-size: 15.36px; line-height: 1; color: var(--accent); user-select: none; position: relative; top: -1px; }
@@ -132,7 +134,7 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
 .nav-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .nav-row > .nav-item { flex: 1; }
 .nav-toggle { display: flex; align-items: center; justify-content: flex-end; height: 38px; padding-left: 12px; }
-.nav-toggle:hover .chev, .nav-toggle--row:hover .chev { color: var(--text); }
+@media (hover: hover) { .nav-toggle:hover .chev, .nav-toggle--row:hover .chev { color: var(--text); } }
 .chev { width: 16px; height: 16px; flex: none; color: var(--text-2); transition: color 150ms ease; }
 .nav-fold.is-closed .nav-sub { display: none; }
 
@@ -155,7 +157,8 @@ html[data-theme="dark"] .tool__ico--sun, html:not([data-theme="dark"]) .tool__ic
 /* ---------- Ссылки в тексте ---------- */
 .ilink { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; transition: color 150ms ease; }
 .ilink svg { width: 16px; height: 16px; flex: none; color: var(--text-2); }
-.ilink:hover, .ilink:hover svg { color: var(--accent); }
+/* Наведение — только там, где есть мышь: на телефоне после касания ссылка не остаётся оранжевой */
+@media (hover: hover) { .ilink:hover, .ilink:hover svg { color: var(--accent); } }
 .nowrap { white-space: nowrap; }
 .copy-done { display: none; }
 .js-copy.is-copied .copy-ico { display: none; }
@@ -380,12 +383,13 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 .note__swatches { display: flex; gap: 6px; align-items: flex-end; height: 33px; }
 .swatch { width: 24px; height: 27px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .12s ease; }
 .swatch svg { display: block; width: 24px; height: 27px; image-rendering: pixelated; shape-rendering: crispEdges; }
-.swatch:hover { transform: translateY(-3px); }
+@media (hover: hover) { .swatch:hover { transform: translateY(-3px); } }
 .swatch[aria-checked="true"] { transform: translateY(-6px); }
 .swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .letter__send { --p: 3px; --c: 3px; display: inline-flex; align-items: center; justify-content: center; width: 39px; height: 39px; padding: 0; font: inherit; color: #fff; background: var(--ink); border: 0; cursor: pointer; clip-path: polygon(var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--p),calc(100% - var(--p)) var(--p),calc(100% - var(--p)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--p)) calc(100% - var(--c)),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--c)) calc(100% - var(--p)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--p)),var(--p) calc(100% - var(--p)),var(--p) calc(100% - var(--c)),0 calc(100% - var(--c)),0 var(--c),var(--p) var(--c),var(--p) var(--p),var(--c) var(--p)); }
 .letter__send svg { width: 18px; height: 18px; }
-.letter__send:hover, .letter__send:focus-visible { background: var(--accent); outline: none; }
+.letter__send:focus-visible { background: var(--accent); outline: none; }
+@media (hover: hover) { .letter__send:hover { background: var(--accent); } }
 .letter__send[disabled] { opacity: .5; cursor: default; }
 .letter .note__error { margin-top: 12px; font: inherit; color: #c0392b; }
 /* Открытое письмо того же размера, что форма: 360 в ширину, вместо бумажек и кнопки — ещё две строки листа */
@@ -399,7 +403,7 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
 .lily--note:hover .lily__body { animation: lily-sway .4s steps(1) 1; }
 @keyframes lily-sway { 0% { transform: translateX(3px); } 50% { transform: translateX(-3px); } 100% { transform: none; } }
 .footer a { color: inherit; text-decoration: none; }
-.footer a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .footer a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; } }
 .footer { display: flex; justify-content: space-between; align-items: center; font-size: 14px; line-height: 24px; letter-spacing: -0.01em; color: var(--text-2); }
 
 /* ---------- Кейс ---------- */
@@ -538,7 +542,8 @@ video.case-img { display: block; height: auto; aspect-ratio: 672 / 420; backgrou
 .nav-ico { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .nav-ico__i { flex: none; width: 16px; height: 16px; color: var(--text-2); transition: color 150ms ease; }
 .nav-ico__i svg { display: block; width: 16px; height: 16px; }
-.nav-ico:hover .nav-ico__i, .nav-ico:focus-visible .nav-ico__i { color: var(--text); }
+.nav-ico:focus-visible .nav-ico__i { color: var(--text); }
+@media (hover: hover) { .nav-ico:hover .nav-ico__i { color: var(--text); } }
 .nav-ico__done { display: none !important; }
 .nav-ico.is-copied .nav-ico__copy { display: none !important; }
 .nav-ico.is-copied .nav-ico__done { display: block !important; }
