@@ -238,6 +238,9 @@
   const wide = window.matchMedia('(min-width: 1024px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const label = btn.querySelector('.menu-btn__label');
+  const veil = document.createElement('div');
+  veil.className = 'menu-veil';
+  bar.after(veil);
   // Иконка — один svg, кадры меняются как у стрелок разделов: сетка 4×3 сжимается
   // в точку и вырастает в крестик (и обратно). Пиксели 2×2, как у крестика.
   const PX = (pts) => pts.map(([x, y]) => 'M' + x + ' ' + y + 'h2v2h-2z').join('');
@@ -274,27 +277,35 @@
         labelAnim = label.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: 'ease-out' });
       };
     } else label.textContent = open ? 'Закрыть' : 'Меню';
-    // Панель вырастает вниз из строки и гаснет обратно — как список раздела
-    if (anim) { anim.cancel(); anim = null; }
-    const barH = bar.querySelector('.sidebar__top').getBoundingClientRect().bottom;
-    const shut = 'inset(0 0 calc(100% - ' + Math.round(barH + 8) + 'px) 0)';
+    // Панель: под строкой проявляется фон (отдельный слой, анимируется только прозрачность),
+    // пункты меню по очереди проявляются со сдвигом сверху — как список раздела. Закрытие — обратно.
+    // Только opacity и transform: их браузер считает на видеокарте, поэтому без рывков на телефоне.
+    if (anim) { anim.finish(); }
+    document.documentElement.style.setProperty('--bar-h', Math.round(bar.querySelector('.sidebar__top').getBoundingClientRect().bottom + 8) + 'px');
+    const items = [...bar.querySelectorAll('.sidebar__menu > *, .sidebar__tools')];
     if (open) {
       bar.classList.add('is-open');
+      veil.classList.add('is-on');
       document.documentElement.classList.add('is-menu');
       if (!animate) return;
-      anim = bar.animate([{ clipPath: shut }, { clipPath: 'inset(0)' }], { duration: 240, easing: 'ease-out' });
-      bar.querySelectorAll('.sidebar__menu, .sidebar__tools').forEach((el) =>
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }));
+      anim = veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      items.forEach((el, i) => el.animate(
+        [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 240, delay: 40 + i * 25, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }));
       anim.onfinish = () => { anim = null; };
     } else {
+      const done = () => {
+        bar.classList.remove('is-open'); veil.classList.remove('is-on');
+        document.documentElement.classList.remove('is-menu');
+        fades.forEach((f) => f.cancel()); anim = null;
+      };
       let fades = [];
-      const done = () => { bar.classList.remove('is-open'); document.documentElement.classList.remove('is-menu'); fades.forEach((f) => f.cancel()); anim = null; };
       if (!animate) { done(); return; }
-      anim = bar.animate([{ clipPath: 'inset(0)' }, { clipPath: shut }], { duration: 220, easing: 'ease-in' });
-      fades = [...bar.querySelectorAll('.sidebar__menu, .sidebar__tools')].map((el) =>
-        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }));
+      fades = items.map((el) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }],
+        { duration: 150, easing: 'ease-in', fill: 'forwards' }));
+      fades.push(veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 60, easing: 'ease-in', fill: 'forwards' }));
+      anim = fades[fades.length - 1];
       anim.onfinish = done;
-      anim.oncancel = () => fades.forEach((f) => f.cancel());
     }
   }
   drawIco(false, false);

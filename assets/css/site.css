@@ -471,6 +471,12 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   .sidebar.is-open .nav-item--sub { padding: 8px 0; }
   .sidebar.is-open .sidebar__logo { padding: 7px 0; }
   html.is-menu { overflow: hidden; }
+  /* Открытое меню прозрачное, фон под строкой — отдельный слой .menu-veil (плавно проявляется),
+     у самой строки фон свой и непрозрачный, чтобы под логотипом не мелькала страница */
+  .sidebar.is-open { background: transparent; }
+  .sidebar.is-open::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--bar-h, 54px); background: var(--bg); z-index: -1; }
+  .menu-veil { position: fixed; left: 0; right: 0; top: var(--bar-h, 54px); bottom: 0; z-index: 49; background: var(--bg); display: none; }
+  .menu-veil.is-on { display: block; }
   .nav-item[aria-current="page"]::before, .mark { left: -16px; }
   /* Настройки: две широкие кнопки внизу экрана, под большой палец. Только иконки, нажатие 48 px */
   .sidebar.is-open { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
