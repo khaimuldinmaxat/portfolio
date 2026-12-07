@@ -507,6 +507,8 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   .row__slash { display: none; }
   .question { padding: 20px; }
   .intro br { display: none; }
+  /* Между шапкой и текстом на 16 px больше: иначе шапка сливается с абзацами (отступ между ними тот же) */
+  .intro { padding-top: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
