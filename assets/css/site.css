@@ -483,7 +483,8 @@ html[data-theme="dark"] .pond__scene .water { opacity: .6; }
   body { font-size: 16px; line-height: 24px; }
   /* Шапка на телефоне выше на 33 px (60 px макета при масштабе 0,55): сцена опущена, над головой место для полёта.
      data-hm="400" держит масштаб 220/400 = 0,55, как раньше при 187 px */
-  .scene { aspect-ratio: auto; height: 220px; }
+  /* Сверху над сценой столько же воздуха, сколько от воды под головой до имени (~40 px) */
+  .scene { aspect-ratio: auto; height: 220px; margin-top: 40px; }
   .scene .stage { top: 33px; }
   /* Стрекозы и светлячки вдвое крупнее (пиксели остаются ровными), площадь нажатия ~48×48 px экрана (88 px макета) */
   .scene .fly img { transform: scale(2); }
