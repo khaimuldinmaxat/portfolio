@@ -334,3 +334,32 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });
   wide.addEventListener('change', (e) => { if (e.matches) set(false); });
 })();
+
+// Оглавление кейса: подсвечивает раздел, который сейчас наверху экрана; по нажатию — плавно к разделу.
+(() => {
+  const toc = document.querySelector('.case-toc');
+  if (!toc) return;
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const secs = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lock = 0;
+  const set = (i) => links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  function spy() {
+    if (Date.now() < lock) return;
+    const line = window.innerHeight * 0.3;
+    let cur = 0;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) cur = k; });
+    // Долистали до низа — последний раздел, даже если он короткий
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
+    set(cur);
+  }
+  links.forEach((a, k) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    secs[k].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    history.replaceState(null, '', a.hash);
+    set(k); lock = Date.now() + 900;
+  }));
+  window.addEventListener('scroll', spy, { passive: true });
+  window.addEventListener('resize', spy);
+  spy();
+})();
