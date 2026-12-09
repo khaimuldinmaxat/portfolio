@@ -343,7 +343,36 @@
   const secs = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lock = 0;
-  const set = (i) => links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  // Квадрат — как в меню слева: на новом пункте собирается из 16 пикселей 2×2 в случайном порядке,
+  // на старом через мгновение так же рассыпается.
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const marks = links.map((a) => {
+    const m = document.createElement('span');
+    m.className = 'mark'; m.setAttribute('aria-hidden', 'true');
+    for (let k = 0; k < 16; k++) {
+      const i = document.createElement('i');
+      i.style.left = (k % 4) * 2 + 'px'; i.style.top = Math.floor(k / 4) * 2 + 'px';
+      m.appendChild(i);
+    }
+    a.appendChild(m);
+    return [...m.children];
+  });
+  function run(cells, on, total, delay) {
+    if (reduce || !total) { cells.forEach((c) => { clearTimeout(c._t); c.classList.toggle('on', on); }); return; }
+    const step = total / cells.length;
+    shuffle(cells.slice()).forEach((c, k) => {
+      clearTimeout(c._t);
+      c._t = setTimeout(() => c.classList.toggle('on', on), delay + k * step);
+    });
+  }
+  let cur = -1;
+  const set = (i, instant) => {
+    if (i === cur) return;
+    const old = cur; cur = i;
+    links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+    run(marks[i], true, instant ? 0 : 320, 0);
+    if (old >= 0) run(marks[old], false, 420, 140);
+  };
   function spy() {
     if (Date.now() < lock) return;
     const line = window.innerHeight * 0.3;
@@ -361,5 +390,7 @@
   }));
   window.addEventListener('scroll', spy, { passive: true });
   window.addEventListener('resize', spy);
-  spy();
+  // Первый раз — без анимации, квадрат сразу на месте
+  const first = () => { const before = cur; spy(); if (before === -1 && cur >= 0) run(marks[cur], true, 0, 0); };
+  first();
 })();
