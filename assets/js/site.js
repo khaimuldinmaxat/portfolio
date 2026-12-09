@@ -384,8 +384,9 @@
   }
   links.forEach((a, k) => a.addEventListener('click', (e) => {
     e.preventDefault();
-    secs[k].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-    history.replaceState(null, '', a.hash);
+    // «Введение» — в самое начало страницы, остальные разделы — к своему заголовку
+    if (k === 0) { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', location.pathname); }
+    else { secs[k].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', a.hash); }
     set(k); lock = Date.now() + 900;
   }));
   window.addEventListener('scroll', spy, { passive: true });
